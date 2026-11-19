@@ -1,0 +1,470 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Share your railway food experience with RailBite.">
+
+    <title>Rate Your Food — RailBite</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/home.css">
+    <link rel="stylesheet" href="../css/passenger-rating.css">
+</head>
+
+<body class="rating-page">
+
+    <div class="topbar">
+        <span>RAILBITE / PASSENGER EDITION</span>
+        <span>YOUR EXPERIENCE MATTERS</span>
+        <span>VOL. 01 — 2026</span>
+    </div>
+
+    <header class="site-header rating-header">
+
+        <a href="../index.html" class="logo">
+            <span class="logo-mark">R<span>.</span></span>
+            <span class="logo-name">RAILBITE</span>
+        </a>
+
+        <div class="rating-header-links">
+            <a href="../index.html">← BACK TO HOME</a>
+            <span class="header-divider"></span>
+            <span>PASSENGER FOOD REVIEW</span>
+        </div>
+
+    </header>
+
+    <main>
+
+        <!-- PAGE INTRO -->
+        <section class="rating-intro">
+
+            <div class="rating-intro-left">
+                <span class="eyebrow">PASSENGER REVIEW / RB — 001</span>
+
+                <h1>
+                    HOW WAS<br>
+                    YOUR <em>MEAL?</em>
+                </h1>
+
+                <p>
+                    Every meal tells a story. Tell us about yours.
+                    Your feedback can help make railway food
+                    experiences better.
+                </p>
+
+                <div class="intro-bottom">
+                    <span>TAKES ABOUT 2–3 MINUTES</span>
+                    <span>↓ LET'S BEGIN</span>
+                </div>
+            </div>
+
+            <div class="rating-intro-right">
+                <img
+                    src="https://newsmeter.in/h-upload/2024/08/19/380012-indian-train-food-875.webp"
+                    alt="Railway food catering preparation"
+                >
+
+                <div class="intro-image-label">
+                    <span>THE FOOD ISSUE</span>
+                    <span>01 / 05</span>
+                </div>
+
+                <div class="intro-sticker">
+                    YOUR<br>VOICE<br>COUNTS.
+                </div>
+            </div>
+
+        </section>
+
+        <!-- RATING FORM -->
+        <section class="review-section">
+
+            <div class="review-sidebar">
+
+                <span class="sidebar-label">YOUR REVIEW</span>
+
+                <div class="sidebar-number">01<span>/</span>03</div>
+
+                <h2>
+                    A BETTER<br>
+                    JOURNEY<br>
+                    STARTS WITH<br>
+                    <em>HONESTY.</em>
+                </h2>
+
+                <div class="sidebar-note">
+                    <span class="sidebar-dot"></span>
+                    YOUR FEEDBACK IS IMPORTANT
+                </div>
+
+                <div class="sidebar-bottom">
+                    RAILBITE / PASSENGER EXPERIENCE
+                </div>
+
+            </div>
+
+            <div class="review-content">
+
+                <form id="foodReviewForm">
+
+                    <!-- JOURNEY DETAILS -->
+                    <div class="form-block">
+
+                        <div class="form-block-heading">
+                            <span class="form-step">01</span>
+                            <div>
+                                <span class="form-overline">FIRST, THE JOURNEY</span>
+                                <h2>Where were you travelling?</h2>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+
+                            <div class="form-field">
+                                <label for="trainNumber">TRAIN NUMBER *</label>
+                                <input
+                                    type="text"
+                                    id="trainNumber"
+                                    placeholder="e.g. 12002"
+                                    maxlength="10"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-field">
+                                <label for="trainName">TRAIN NAME</label>
+                                <input
+                                    type="text"
+                                    id="trainName"
+                                    placeholder="e.g. Shatabdi Express"
+                                    maxlength="80"
+                                >
+                            </div>
+
+                            <div class="form-field">
+                                <label for="journeyDate">DATE OF JOURNEY *</label>
+                                <input
+                                    type="date"
+                                    id="journeyDate"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-field">
+                                <label for="station">STATION / LOCATION *</label>
+                                <input
+                                    type="text"
+                                    id="station"
+                                    placeholder="Where did you receive the food?"
+                                    maxlength="100"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- FOOD DETAILS -->
+                    <div class="form-block">
+
+                        <div class="form-block-heading">
+                            <span class="form-step">02</span>
+                            <div>
+                                <span class="form-overline">WHAT DID YOU EAT?</span>
+                                <h2>Tell us about the food.</h2>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+
+                            <div class="form-field">
+                                <label for="foodItem">FOOD ITEM *</label>
+                                <input
+                                    type="text"
+                                    id="foodItem"
+                                    placeholder="e.g. Veg Thali, Sandwich, Tea"
+                                    maxlength="100"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-field">
+                                <label for="mealType">MEAL CATEGORY *</label>
+                                <select id="mealType" required>
+                                    <option value="">Select meal type</option>
+                                    <option value="Breakfast">Breakfast</option>
+                                    <option value="Lunch">Lunch</option>
+                                    <option value="Dinner">Dinner</option>
+                                    <option value="Snacks">Snacks</option>
+                                    <option value="Beverages">Beverages</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field full-field">
+                                <label for="vendorName">VENDOR / CATERING NAME (OPTIONAL)</label>
+                                <input
+                                    type="text"
+                                    id="vendorName"
+                                    placeholder="Enter vendor name if known"
+                                    maxlength="100"
+                                >
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- RATING -->
+                    <div class="form-block">
+
+                        <div class="form-block-heading">
+                            <span class="form-step">03</span>
+                            <div>
+                                <span class="form-overline">THE IMPORTANT PART</span>
+                                <h2>Rate your experience.</h2>
+                            </div>
+                        </div>
+
+                        <p class="rating-instruction">
+                            Give each category a rating from 1 to 5 stars.
+                            Please rate based on your actual experience.
+                        </p>
+
+                        <div class="rating-categories">
+
+                            <div class="rating-category">
+                                <div class="rating-category-info">
+                                    <h3>Food Quality</h3>
+                                    <p>Taste, freshness and food condition</p>
+                                </div>
+
+                                <div class="star-rating" data-category="foodQuality">
+                                    <button type="button" data-value="1" aria-label="1 star">★</button>
+                                    <button type="button" data-value="2" aria-label="2 stars">★</button>
+                                    <button type="button" data-value="3" aria-label="3 stars">★</button>
+                                    <button type="button" data-value="4" aria-label="4 stars">★</button>
+                                    <button type="button" data-value="5" aria-label="5 stars">★</button>
+                                </div>
+
+                                <span class="rating-value">0/5</span>
+                            </div>
+
+                            <div class="rating-category">
+                                <div class="rating-category-info">
+                                    <h3>Hygiene</h3>
+                                    <p>Cleanliness and food handling</p>
+                                </div>
+
+                                <div class="star-rating" data-category="hygiene">
+                                    <button type="button" data-value="1" aria-label="1 star">★</button>
+                                    <button type="button" data-value="2" aria-label="2 stars">★</button>
+                                    <button type="button" data-value="3" aria-label="3 stars">★</button>
+                                    <button type="button" data-value="4" aria-label="4 stars">★</button>
+                                    <button type="button" data-value="5" aria-label="5 stars">★</button>
+                                </div>
+
+                                <span class="rating-value">0/5</span>
+                            </div>
+
+                            <div class="rating-category">
+                                <div class="rating-category-info">
+                                    <h3>Packaging</h3>
+                                    <p>Packaging condition and labelling</p>
+                                </div>
+
+                                <div class="star-rating" data-category="packaging">
+                                    <button type="button" data-value="1" aria-label="1 star">★</button>
+                                    <button type="button" data-value="2" aria-label="2 stars">★</button>
+                                    <button type="button" data-value="3" aria-label="3 stars">★</button>
+                                    <button type="button" data-value="4" aria-label="4 stars">★</button>
+                                    <button type="button" data-value="5" aria-label="5 stars">★</button>
+                                </div>
+
+                                <span class="rating-value">0/5</span>
+                            </div>
+
+                            <div class="rating-category">
+                                <div class="rating-category-info">
+                                    <h3>Vendor Service</h3>
+                                    <p>Staff behaviour and service</p>
+                                </div>
+
+                                <div class="star-rating" data-category="vendorService">
+                                    <button type="button" data-value="1" aria-label="1 star">★</button>
+                                    <button type="button" data-value="2" aria-label="2 stars">★</button>
+                                    <button type="button" data-value="3" aria-label="3 stars">★</button>
+                                    <button type="button" data-value="4" aria-label="4 stars">★</button>
+                                    <button type="button" data-value="5" aria-label="5 stars">★</button>
+                                </div>
+
+                                <span class="rating-value">0/5</span>
+                            </div>
+
+                            <div class="rating-category">
+                                <div class="rating-category-info">
+                                    <h3>Value for Money</h3>
+                                    <p>Quality compared with price</p>
+                                </div>
+
+                                <div class="star-rating" data-category="valueForMoney">
+                                    <button type="button" data-value="1" aria-label="1 star">★</button>
+                                    <button type="button" data-value="2" aria-label="2 stars">★</button>
+                                    <button type="button" data-value="3" aria-label="3 stars">★</button>
+                                    <button type="button" data-value="4" aria-label="4 stars">★</button>
+                                    <button type="button" data-value="5" aria-label="5 stars">★</button>
+                                </div>
+
+                                <span class="rating-value">0/5</span>
+                            </div>
+
+                        </div>
+
+                        <div class="overall-rating">
+                            <span>YOUR OVERALL SCORE</span>
+                            <strong id="overallScore">0.0</strong>
+                            <span>/ 5</span>
+                        </div>
+
+                    </div>
+
+                    <!-- COMPLAINT DETAILS -->
+                    <div class="form-block">
+
+                        <div class="form-block-heading">
+                            <span class="form-step">04</span>
+                            <div>
+                                <span class="form-overline">SOMETHING NOT RIGHT?</span>
+                                <h2>Tell us what happened.</h2>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="issueType">DID YOU NOTICE ANY PROBLEM?</label>
+
+                            <select id="issueType">
+                                <option value="No issue reported">No issue to report</option>
+                                <option value="Food quality">Poor food quality</option>
+                                <option value="Hygiene concern">Hygiene concern</option>
+                                <option value="Damaged packaging">Damaged packaging</option>
+                                <option value="Food temperature">Food temperature issue</option>
+                                <option value="Vendor behaviour">Vendor behaviour</option>
+                                <option value="Overcharging">Overcharging</option>
+                                <option value="Other">Other concern</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field comment-field">
+                            <label for="reviewComment">YOUR EXPERIENCE / ADDITIONAL DETAILS</label>
+
+                            <textarea
+                                id="reviewComment"
+                                rows="5"
+                                maxlength="1000"
+                                placeholder="Tell us what you liked, what could be better, or describe any problem you faced..."
+                            ></textarea>
+
+                            <div class="character-count">
+                                <span id="characterCount">0</span> / 1000
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- SUBMIT -->
+                    <div class="submit-area">
+
+                        <p>
+                            By submitting, you confirm that this feedback
+                            reflects your personal experience.
+                        </p>
+
+                        <button type="submit" class="submit-review">
+                            SUBMIT MY REVIEW <span>↗</span>
+                        </button>
+
+                        <div id="formMessage" class="form-message" role="status" aria-live="polite"></div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <!-- RECENT LOCAL REVIEWS -->
+        <section class="local-reviews">
+
+            <div class="local-reviews-heading">
+                <span class="eyebrow">YOUR BROWSER / SAVED REVIEWS</span>
+                <h2>YOUR RECENT<br><em>SUBMISSIONS.</em></h2>
+            </div>
+
+            <div id="recentReviews" class="recent-reviews-list">
+                <p class="empty-reviews">
+                    Your submitted reviews will appear here on this device.
+                </p>
+            </div>
+
+            <p class="storage-note">
+                DEMO STORAGE: REVIEWS ARE SAVED IN THIS BROWSER ONLY.
+                THEY ARE NOT YET SENT TO A CENTRAL DATABASE.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+
+        <div class="footer-main">
+
+            <div class="footer-brand">
+                <a href="../index.html" class="logo footer-logo">
+                    <span class="logo-mark">R<span>.</span></span>
+                    <span class="logo-name">RAILBITE</span>
+                </a>
+
+                <p>
+                    Better railway food experiences begin
+                    with honest passenger feedback.
+                </p>
+            </div>
+
+            <div class="footer-column">
+                <h4>EXPLORE</h4>
+                <a href="../index.html">Homepage</a>
+                <a href="../index.html#quality">Food Quality</a>
+                <a href="../index.html#process">How It Works</a>
+            </div>
+
+            <div class="footer-column">
+                <h4>ACCOUNT</h4>
+                <a href="login.html">Login</a>
+                <a href="register.html?role=passenger">Register</a>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <span>© <span id="year"></span> RAILBITE</span>
+            <span>YOUR FOOD. YOUR VOICE.</span>
+            <a href="#">BACK TO TOP ↑</a>
+        </div>
+
+    </footer>
+
+    <script src="../js/passenger-rating.js"></script>
+
+</body>
+</html>

@@ -1,159 +1,865 @@
-<!doctype html>
-<html lang="en">
 
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="description" content="RailBite railway food ordering and hygiene information platform">
-    <title>RailBite — Eat well. Travel better.</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="RailBite helps railway passengers share food quality feedback, report concerns and improve railway catering transparency.">
+
+    <title>RailBite — The Food Issue</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
-        rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/modal.css">
 </head>
 
 <body>
-    <div class="announcement"><span class="pulse"></span> A better food experience for every railway journey <a
-            href="pages/register.html">Join RailBite <b>→</b></a></div>
-    <header class="site-header"><a class="logo" href="index.html"><span class="logo-mark">R</span> railbite<span
-                class="logo-dot">.</span></a><button class="mobile-menu" id="mobileMenu"
-            aria-label="Toggle navigation">☰</button>
-        <nav id="mainNav"><a href="#experience">Experience</a><a href="#how">How it works</a><a href="#roles">For
-                partners</a><a class="nav-login" href="pages/login.html">Log in</a><a class="button button-dark"
-                href="pages/register.html">Get started <span>↗</span></a></nav>
-    </header>
-    <main>
-        <section class="hero">
-            <div class="hero-content reveal">
-                <div class="kicker"><span>✦</span> YOUR JOURNEY, SERVED BETTER</div>
-                <h1>Make every<br>stop taste <em>better.</em></h1>
-                <p class="hero-lead">Discover meals for the journey ahead. Browse food, place an order and keep an eye
-                    on hygiene information — all in one simple place.</p>
-                <div class="hero-ctas"><a class="button button-green" href="pages/register.html">Explore RailBite
-                        <span>→</span></a><a class="text-link" href="#how">See how it works <span>↓</span></a></div>
-                <div class="hero-proof">
-                    <div class="avatar-stack"><i>🍛</i><i>🥗</i><i>☕</i></div>
-                    <div><b>A more thoughtful food journey</b><small>Simple ordering · Clear information · Better
-                            experience</small></div>
-                </div>
-            </div>
-            <div class="hero-media reveal">
-                <div class="train-frame"><img
-                        src="https://commons.wikimedia.org/wiki/Special:FilePath/Vande_Bharat_train.jpg?width=1600"
-                        alt="Photograph of a Vande Bharat Express train">
-                    <div class="image-caption">INDIAN RAIL JOURNEYS <span>01 / 03</span></div>
-                </div>
-                <div class="floating-food"><img
-                        src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1000&q=85"
-                        alt="Indian meal served in a thali">
-                    <div><b>Something good is on the way</b><small>Explore meals for your trip</small></div><span
-                        class="float-arrow">↗</span>
-                </div>
-                <div class="decor-orbit"></div>
-            </div>
-        </section>
-        <div class="ticker"><span>GOOD FOOD</span><b>✳</b><span>SMOOTHER JOURNEYS</span><b>✳</b><span>HYGIENE
-                AWARENESS</span><b>✳</b><span>BETTER EXPERIENCES</span><b>✳</b><span>GOOD FOOD</span></div>
-        <section class="section experience" id="experience">
-            <div class="section-top">
-                <div>
-                    <div class="kicker">THE RAILBITE EXPERIENCE</div>
-                    <h2>Travel hungry?<br><em>We've got a plan.</em></h2>
-                </div>
-                <p>From exploring meal options to checking order progress, RailBite brings the key parts of the food
-                    journey into one clear experience.</p>
-            </div>
-            <div class="experience-grid">
-                <article class="experience-card card-large"><img
-                        src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1000&q=85"
-                        alt="Indian thali meal">
-                    <div class="card-shade"></div>
-                    <div class="card-copy"><span>01 / FOOD DISCOVERY</span>
-                        <h3>Find your<br>next favourite.</h3>
-                        <p>Explore meals, snacks and refreshments.</p>
-                    </div>
-                </article>
-                <article class="experience-card card-small"><img
-                        src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=85"
-                        alt="Fresh healthy food bowl">
-                    <div class="card-shade"></div>
-                    <div class="card-copy"><span>02 / CLEAR INFORMATION</span>
-                        <h3>Know what<br>you're choosing.</h3>
-                        <p>See vendor and hygiene information.</p>
-                    </div>
-                </article>
-                <article class="experience-card card-small"><img
-                        src="https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=85"
-                        alt="Freshly prepared snack">
-                    <div class="card-shade"></div>
-                    <div class="card-copy"><span>03 / ORDER UPDATES</span>
-                        <h3>Stay in<br>the loop.</h3>
-                        <p>Keep track of your order status.</p>
-                    </div>
-                </article>
-            </div>
-        </section>
-        <section class="journey-band">
-            <div class="journey-photo"
-                style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Vande_Bharat_train.jpg?width=1600')">
-            </div>
-            <div class="journey-copy">
-                <div class="kicker">MADE FOR THE INDIAN RAIL JOURNEY</div>
-                <h2>More than a meal.<br><em>Part of the trip.</em></h2>
-                <p>RailBite is designed around the moments that make train travel memorable — the view outside,
-                    conversations onboard and a meal at just the right time.</p><a class="button button-light"
-                    href="pages/register.html">Start your journey <span>→</span></a>
-            </div>
-        </section>
-        <section class="section roles" id="roles">
-            <div class="section-top">
-                <div>
-                    <div class="kicker">ONE PLATFORM, THREE WORKSPACES</div>
-                    <h2>Everyone has<br><em>a role to play.</em></h2>
-                </div>
-                <p>Purpose-built spaces help passengers, food vendors and quality experts work with the information they
-                    need.</p>
-            </div>
-            <div class="role-grid">
-                <article>
-                    <div class="role-number">01</div>
-                    <div class="role-emoji">🧳</div>
-                    <h3>Passengers</h3>
-                    <p>Discover food, place orders, follow progress and share feedback.</p><a
-                        href="pages/register.html?role=passenger">Create passenger account ↗</a>
-                </article>
-                <article>
-                    <div class="role-number">02</div>
-                    <div class="role-emoji">🍽️</div>
-                    <h3>Food vendors</h3>
-                    <p>Maintain a menu, review incoming orders and record daily checks.</p><a
-                        href="pages/register.html?role=vendor">Join as a vendor ↗</a>
-                </article>
-                <article>
-                    <div class="role-number">03</div>
-                    <div class="role-emoji">🛡️</div>
-                    <h3>Quality experts</h3>
-                    <p>Record inspection observations and keep hygiene records organised.</p><a
-                        href="pages/register.html?role=expert">Join as an expert ↗</a>
-                </article>
-            </div>
-        </section>
-        <section class="closing">
-            <div>
-                <div class="kicker">READY WHEN YOU ARE</div>
-                <h2>Let the journey<br><em>taste better.</em></h2>
-            </div><a class="button button-green" href="pages/register.html">Create your RailBite account
-                <span>↗</span></a>
-        </section>
-    </main>
-    <footer class="footer"><a class="logo" href="index.html"><span class="logo-mark">R</span> railbite<span
-                class="logo-dot">.</span></a>
-        <p>A student-built railway food experience concept. Not affiliated with IRCTC or Indian Railways.</p>
-        <div><a href="pages/login.html">Log in</a><a href="pages/register.html">Register</a></div>
-    </footer>
-    <script src="js/main.js"></script>
-</body>
 
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <span>RAILBITE / THE FOOD ISSUE</span>
+        <span class="topbar-center">A PASSENGER-POWERED FOOD QUALITY JOURNAL</span>
+        <span>VOL. 01 — 2026</span>
+    </div>
+
+    <!-- NAVIGATION -->
+    <header class="site-header">
+
+        <a href="index.html" class="logo">
+            <span class="logo-mark">R<span>.</span></span>
+            <span class="logo-name">RAILBITE</span>
+        </a>
+
+        <nav class="nav-links" id="navLinks">
+            <a href="#story">THE STORY</a>
+            <a href="#quality">FOOD CHECK</a>
+            <a href="#process">HOW IT WORKS</a>
+            <a href="#community">COMMUNITY</a>
+        </nav>
+
+        <div class="nav-actions">
+            <a href="#login" class="nav-login" data-open-login>LOG IN</a>
+
+            <a href="pages/register.html?role=passenger"
+               class="nav-join"
+               data-open-register
+               data-role="passenger">
+                JOIN RAILBITE <span>↗</span>
+            </a>
+        </div>
+
+        <button class="menu-toggle" id="menuToggle"
+                aria-label="Open menu" aria-expanded="false">
+            <span></span>
+            <span></span>
+        </button>
+
+    </header>
+
+    <main>
+
+        <!-- HERO -->
+        <section class="hero">
+
+            <div class="hero-topline">
+                <span>FOOD. TRAINS. PEOPLE.</span>
+                <span>AN INITIATIVE FOR BETTER RAILWAY FOOD</span>
+            </div>
+
+            <div class="hero-title-wrap">
+
+                <h1>
+                    THE<br>
+                    <span class="hero-title-middle">FOOD</span><br>
+                    <span class="hero-title-last">MATTERS<span class="period">.</span></span>
+                </h1>
+
+                <div class="hero-side-note">
+                    <span class="side-note-number">01 / 04</span>
+                    <span class="side-note-line"></span>
+                    <p>
+                        YOUR JOURNEY<br>
+                        YOUR FOOD<br>
+                        YOUR VOICE
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="hero-bottom">
+
+                <div class="hero-intro">
+
+                    <span class="mini-label">A DIFFERENT KIND OF FOOD PLATFORM</span>
+
+                    <p>
+                        Railway food deserves more than a quick bite.
+                        It deserves quality, hygiene and accountability.
+                        That's where RailBite comes in.
+                    </p>
+
+                    <a href="pages/register.html?role=passenger"
+                       class="round-link"
+                       data-open-register
+                       data-role="passenger">
+
+                        <span>RATE YOUR<br>FOOD</span>
+                        <span class="round-arrow">↗</span>
+
+                    </a>
+
+                </div>
+
+                <div class="hero-photo">
+
+                    <img
+                        src="https://newsmeter.in/h-upload/2024/08/19/380012-indian-train-food-875.webp"
+                        alt="Indian railway catering staff preparing food"
+                    >
+
+                    <div class="photo-sticker">
+                        <span>GOOD FOOD</span>
+                        <span>GOOD JOURNEY</span>
+                    </div>
+
+                    <div class="photo-index">RB — 001</div>
+
+                </div>
+
+            </div>
+
+            <div class="hero-footer">
+                <span>QUALITY IS NOT OPTIONAL.</span>
+                <span>SCROLL TO EXPLORE ↓</span>
+                <span>RAILBITE / INDIA</span>
+            </div>
+
+        </section>
+
+        <!-- MARQUEE -->
+        <div class="ticker" aria-label="RailBite principles">
+
+            <div class="ticker-track">
+                <span>CHECK THE FOOD</span><b>✳</b>
+                <span>RATE THE EXPERIENCE</span><b>✳</b>
+                <span>REPORT THE PROBLEM</span><b>✳</b>
+                <span>IMPROVE THE JOURNEY</span><b>✳</b>
+                <span>CHECK THE FOOD</span><b>✳</b>
+                <span>RATE THE EXPERIENCE</span><b>✳</b>
+                <span>REPORT THE PROBLEM</span><b>✳</b>
+                <span>IMPROVE THE JOURNEY</span><b>✳</b>
+            </div>
+
+        </div>
+
+        <!-- STORY -->
+        <section class="story section-pad" id="story">
+
+            <div class="section-meta">
+                <span>01 — THE BIGGER PICTURE</span>
+                <span>WHY RAILBITE EXISTS</span>
+            </div>
+
+            <div class="story-grid">
+
+                <div class="story-heading">
+
+                    <span class="eyebrow">LET'S TALK ABOUT THAT MEAL.</span>
+
+                    <h2>
+                        A train ticket<br>
+                        should come<br>
+                        with <em>trust.</em>
+                    </h2>
+
+                    <div class="scribble">Not guesswork.</div>
+
+                </div>
+
+                <div class="story-description">
+
+                    <div class="story-symbol">“</div>
+
+                    <p class="story-lead">
+                        Every passenger has a right to share
+                        their experience with the food they
+                        are served during a journey.
+                    </p>
+
+                    <p>
+                        RailBite is designed to make railway food
+                        quality more transparent. It connects
+                        passenger feedback, vendor participation
+                        and quality inspections in one platform.
+                    </p>
+
+                    <p>
+                        The goal is simple: encourage better
+                        hygiene, responsible service and
+                        continuous improvement.
+                    </p>
+
+                    <a href="#process" class="inline-link">
+                        SEE HOW IT WORKS <span>↗</span>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- PHOTO BREAK -->
+        <section class="photo-break">
+
+            <div class="photo-break-image">
+
+                <img
+                    src="https://m.economictimes.com/thumb/msid-59775869,width-1200,height-1200,resizemode-4,imgsize-508077/irctc-to-take-over-catering-services-in-all-trains-by-year-end.jpg"
+                    alt="Railway pantry food preparation"
+                    loading="lazy"
+                >
+
+            </div>
+
+            <div class="photo-break-copy">
+
+                <span class="photo-break-label">BEHIND THE SERVING TRAY / 002</span>
+
+                <h2>
+                    WHAT HAPPENS<br>
+                    <span>BEFORE</span> THE<br>
+                    FIRST BITE?
+                </h2>
+
+                <p>
+                    Preparation. Storage. Handling. Packaging.
+                    Every step can influence the food that
+                    reaches a passenger.
+                </p>
+
+                <span class="photo-break-bottom">THE DETAILS MATTER ↗</span>
+
+            </div>
+
+            <div class="photo-break-number">02</div>
+
+        </section>
+
+        <!-- FOOD QUALITY -->
+        <section class="quality section-pad" id="quality">
+
+            <div class="section-meta">
+                <span>02 — THE FOOD CHECK</span>
+                <span>FIVE THINGS WORTH NOTICING</span>
+            </div>
+
+            <div class="quality-heading">
+
+                <h2>
+                    LOOK CLOSER.<br>
+                    EAT <em>BETTER.</em>
+                </h2>
+
+                <p>
+                    Food feedback should be meaningful.
+                    RailBite gives passengers clear areas
+                    to evaluate their meal experience.
+                </p>
+
+            </div>
+
+            <div class="quality-layout">
+
+                <div class="quality-main-photo">
+
+                    <img
+                        src="https://images.hindustantimes.com/img/2021/11/19/1600x900/assignment-name-in-brief_76fab546-df4a-11e9-a910-fb95b571a1f5_1637329309539.jpg"
+                        alt="Railway catering staff serving a meal"
+                        loading="lazy"
+                    >
+
+                    <div class="image-label">
+                        <span>THE PASSENGER'S VIEW</span>
+                        <span>RB / 003</span>
+                    </div>
+
+                </div>
+
+                <div class="quality-list">
+
+                    <article class="quality-item">
+                        <span class="quality-no">01</span>
+                        <div>
+                            <h3>Food Quality</h3>
+                            <p>Taste, freshness, temperature and food condition.</p>
+                        </div>
+                        <span class="quality-plus">+</span>
+                    </article>
+
+                    <article class="quality-item">
+                        <span class="quality-no">02</span>
+                        <div>
+                            <h3>Hygiene</h3>
+                            <p>Cleanliness and food handling practices.</p>
+                        </div>
+                        <span class="quality-plus">+</span>
+                    </article>
+
+                    <article class="quality-item">
+                        <span class="quality-no">03</span>
+                        <div>
+                            <h3>Packaging</h3>
+                            <p>Packaging condition and product labelling.</p>
+                        </div>
+                        <span class="quality-plus">+</span>
+                    </article>
+
+                    <article class="quality-item">
+                        <span class="quality-no">04</span>
+                        <div>
+                            <h3>Vendor Service</h3>
+                            <p>Staff behaviour and service experience.</p>
+                        </div>
+                        <span class="quality-plus">+</span>
+                    </article>
+
+                    <article class="quality-item">
+                        <span class="quality-no">05</span>
+                        <div>
+                            <h3>Value for Money</h3>
+                            <p>Whether the meal is worth its price.</p>
+                        </div>
+                        <span class="quality-plus">+</span>
+                    </article>
+
+                </div>
+
+            </div>
+
+            <div class="quality-note">
+                <span>PASSENGER FEEDBACK</span>
+                <span>YOUR EXPERIENCE IS PART OF THE RECORD.</span>
+            </div>
+
+        </section>
+
+        <!-- INSPECTION FEATURE -->
+        <section class="inspection">
+
+            <div class="inspection-stamp">
+                QUALITY<br>CONTROL<br><span>RB / 04</span>
+            </div>
+
+            <div class="inspection-copy">
+
+                <span class="eyebrow">NOT EVERY CHECK IS A RATING.</span>
+
+                <h2>
+                    FEEDBACK<br>
+                    IS ONE SIDE.<br>
+                    <em>INSPECTION</em><br>
+                    IS THE OTHER.
+                </h2>
+
+                <p>
+                    Passenger ratings show personal experiences.
+                    Quality experts can record separate inspection
+                    observations to help identify hygiene and
+                    food-handling concerns.
+                </p>
+
+                <div class="inspection-points">
+                    <span>01 / STORAGE CONDITIONS</span>
+                    <span>02 / PREPARATION AREA</span>
+                    <span>03 / STAFF HYGIENE</span>
+                    <span>04 / FOOD CONDITION</span>
+                    <span>05 / INSPECTION NOTES</span>
+                </div>
+
+                <a href="pages/register.html?role=expert"
+                   class="inspection-button"
+                   data-open-register
+                   data-role="expert">
+                    JOIN AS AN EXPERT <span>↗</span>
+                </a>
+
+            </div>
+
+            <div class="inspection-image">
+
+                <img
+                    src="https://resize.indiatvnews.com/en/resize/oldbucket/1200_-/mainnational/Railways_to_dis19885.jpg"
+                    alt="Indian railway catering meal service"
+                    loading="lazy"
+                >
+
+                <span>OBSERVE / DOCUMENT / IMPROVE</span>
+
+            </div>
+
+        </section>
+
+        <!-- PROCESS -->
+        <section class="process section-pad" id="process">
+
+            <div class="section-meta">
+                <span>03 — THE RAILBITE METHOD</span>
+                <span>FOUR STEPS. ONE SHARED GOAL.</span>
+            </div>
+
+            <h2 class="process-heading">
+                FROM A MEAL<br>
+                TO A <em>CHANGE.</em>
+            </h2>
+
+            <div class="process-track">
+
+                <article class="process-card">
+                    <span class="process-count">01</span>
+                    <div class="process-icon">✎</div>
+                    <h3>Share</h3>
+                    <p>
+                        Passengers rate food, describe
+                        their experience and report concerns.
+                    </p>
+                    <span class="process-tag">PASSENGER</span>
+                </article>
+
+                <article class="process-card">
+                    <span class="process-count">02</span>
+                    <div class="process-icon">⌕</div>
+                    <h3>Inspect</h3>
+                    <p>
+                        Quality experts document observations
+                        and food hygiene checks.
+                    </p>
+                    <span class="process-tag">EXPERT</span>
+                </article>
+
+                <article class="process-card">
+                    <span class="process-count">03</span>
+                    <div class="process-icon">↗</div>
+                    <h3>Improve</h3>
+                    <p>
+                        Vendors review feedback and work
+                        to improve their service.
+                    </p>
+                    <span class="process-tag">VENDOR</span>
+                </article>
+
+                <article class="process-card">
+                    <span class="process-count">04</span>
+                    <div class="process-icon">▤</div>
+                    <h3>Monitor</h3>
+                    <p>
+                        Administrators manage reports,
+                        accounts and platform activity.
+                    </p>
+                    <span class="process-tag">ADMIN</span>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- COMMUNITY -->
+        <section class="community section-pad" id="community">
+
+            <div class="community-top">
+                <span>04 — THE PEOPLE BEHIND THE PLATFORM</span>
+                <span>EVERY ROLE COUNTS</span>
+            </div>
+
+            <h2>
+                THIS IS A<br>
+                <em>SHARED TABLE.</em>
+            </h2>
+
+            <p class="community-intro">
+                RailBite works when passengers, vendors and
+                quality professionals all take part.
+            </p>
+
+            <div class="community-list">
+
+                <a href="pages/register.html?role=passenger"
+                   class="community-row"
+                   data-open-register
+                   data-role="passenger">
+
+                    <span class="community-number">01</span>
+
+                    <div class="community-role">
+                        <h3>Passenger</h3>
+                        <p>Rate food. Share feedback. Report concerns.</p>
+                    </div>
+
+                    <span class="community-action">I'M A PASSENGER ↗</span>
+                </a>
+
+                <a href="pages/register.html?role=vendor"
+                   class="community-row"
+                   data-open-register
+                   data-role="vendor">
+
+                    <span class="community-number">02</span>
+
+                    <div class="community-role">
+                        <h3>Food Vendor</h3>
+                        <p>Manage food information and improve service.</p>
+                    </div>
+
+                    <span class="community-action">I'M A VENDOR ↗</span>
+                </a>
+
+                <a href="pages/register.html?role=expert"
+                   class="community-row"
+                   data-open-register
+                   data-role="expert">
+
+                    <span class="community-number">03</span>
+
+                    <div class="community-role">
+                        <h3>Quality Expert</h3>
+                        <p>Record inspections and hygiene observations.</p>
+                    </div>
+
+                    <span class="community-action">I'M AN EXPERT ↗</span>
+                </a>
+
+                <a href="#login"
+                   class="community-row"
+                   data-open-login>
+
+                    <span class="community-number">04</span>
+
+                    <div class="community-role">
+                        <h3>Administrator</h3>
+                        <p>Monitor platform users, reports and activity.</p>
+                    </div>
+
+                    <span class="community-action">ADMIN LOGIN ↗</span>
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- FINAL CTA -->
+        <section class="final-section">
+
+            <div class="final-top">
+                <span>THE NEXT FOOD STORY IS YOURS.</span>
+                <span>RAILBITE / 2026</span>
+            </div>
+
+            <h2>
+                DON'T JUST<br>
+                TAKE A BITE.<br>
+                <span>SAY SOMETHING.</span>
+            </h2>
+
+            <a href="pages/register.html?role=passenger"
+               class="final-button"
+               data-open-register
+               data-role="passenger">
+                SHARE YOUR EXPERIENCE <span>↗</span>
+            </a>
+
+            <div class="final-decoration">RB.</div>
+
+            <div class="final-bottom">
+                <span>BETTER FOOD</span>
+                <span>BETTER HYGIENE</span>
+                <span>BETTER JOURNEYS</span>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <div class="footer-main">
+
+            <div class="footer-brand">
+
+                <a href="index.html" class="logo footer-logo">
+                    <span class="logo-mark">R<span>.</span></span>
+                    <span class="logo-name">RAILBITE</span>
+                </a>
+
+                <p>
+                    A platform for railway food quality,
+                    passenger feedback and better catering experiences.
+                </p>
+
+            </div>
+
+            <div class="footer-column">
+                <h4>EXPLORE</h4>
+                <a href="#story">Our Story</a>
+                <a href="#quality">Food Quality</a>
+                <a href="#process">How It Works</a>
+            </div>
+
+            <div class="footer-column">
+                <h4>PARTICIPATE</h4>
+
+                <a href="pages/register.html?role=passenger"
+                   data-open-register data-role="passenger">Passenger</a>
+
+                <a href="pages/register.html?role=vendor"
+                   data-open-register data-role="vendor">Vendor</a>
+
+                <a href="pages/register.html?role=expert"
+                   data-open-register data-role="expert">Quality Expert</a>
+            </div>
+
+            <div class="footer-column">
+                <h4>ACCOUNT</h4>
+                <a href="#login" data-open-login>Login</a>
+
+                <a href="pages/register.html?role=passenger"
+                   data-open-register data-role="passenger">Register</a>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <span>© <span id="year"></span> RAILBITE</span>
+            <span>MADE FOR BETTER RAILWAY FOOD EXPERIENCES.</span>
+            <a href="index.html">BACK TO TOP ↑</a>
+        </div>
+
+    </footer>
+
+    <!-- =================================
+         LOGIN POPUP
+    ================================== -->
+
+    <div class="rb-modal" id="loginModal" aria-hidden="true">
+
+        <div class="rb-modal-overlay" data-close-modal="login"></div>
+
+        <section class="rb-modal-dialog rb-login-dialog"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="loginModalTitle">
+
+            <button type="button"
+                    class="rb-modal-close"
+                    data-close-modal="login"
+                    aria-label="Close login">
+                ×
+            </button>
+
+            <div class="rb-modal-top">
+                <span class="rb-modal-brand">R / RAILBITE</span>
+                <span class="rb-modal-edition">ACCOUNT ACCESS / 001</span>
+            </div>
+
+            <div class="rb-modal-content">
+
+                <span class="rb-modal-kicker">GOOD TO SEE YOU AGAIN</span>
+
+                <h2 id="loginModalTitle">
+                    Welcome<br>
+                    back <em>on board.</em>
+                </h2>
+
+                <p class="rb-modal-description">
+                    Enter your registered email and password.
+                </p>
+
+                <form id="loginForm" class="rb-form">
+
+                    <label for="loginEmail">Email address</label>
+                    <input
+                        id="loginEmail"
+                        name="email"
+                        type="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+
+                    <label for="loginPassword">Password</label>
+                    <input
+                        id="loginPassword"
+                        name="password"
+                        type="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button type="submit" class="rb-submit">
+                        LOG IN TO RAILBITE <span>↗</span>
+                    </button>
+
+                    <p class="form-message" aria-live="polite"></p>
+
+                </form>
+
+                <p class="rb-modal-switch">
+                    New to RailBite?
+
+                    <a href="pages/register.html?role=passenger"
+                       data-open-register
+                       data-role="passenger">
+                        Create an account ↗
+                    </a>
+                </p>
+
+                <div class="rb-modal-note">
+                    RAILBITE · FOOD FOR THE JOURNEY
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- =================================
+         CREATE ACCOUNT POPUP
+    ================================== -->
+
+    <div class="rb-modal" id="registerModal" aria-hidden="true">
+
+        <div class="rb-modal-overlay" data-close-modal="register"></div>
+
+        <section class="rb-modal-dialog rb-register-dialog"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="registerModalTitle">
+
+            <button type="button"
+                    class="rb-modal-close"
+                    data-close-modal="register"
+                    aria-label="Close registration">
+                ×
+            </button>
+
+            <div class="rb-modal-top">
+                <span class="rb-modal-brand">R / RAILBITE</span>
+                <span class="rb-modal-edition">NEW ACCOUNT / 002</span>
+            </div>
+
+            <div class="rb-modal-content">
+
+                <span class="rb-modal-kicker">WELCOME ABOARD</span>
+
+                <h2 id="registerModalTitle">
+                    Create your<br>
+                    <em>account.</em>
+                </h2>
+
+                <p class="rb-modal-description">
+                    Tell us a little about yourself to get started.
+                </p>
+
+                <form id="registerForm" class="rb-form">
+
+                    <label for="registerName">Full name</label>
+                    <input
+                        id="registerName"
+                        name="name"
+                        type="text"
+                        required
+                        minlength="2"
+                        placeholder="e.g. Navneet Vats"
+                        autocomplete="name"
+                    >
+
+                    <label for="registerEmail">Email address</label>
+                    <input
+                        id="registerEmail"
+                        name="email"
+                        type="email"
+                        required
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                    >
+
+                    <label for="registerPhone">Mobile number</label>
+                    <input
+                        id="registerPhone"
+                        name="phone"
+                        type="tel"
+                        required
+                        pattern="[0-9+ -]{8,15}"
+                        placeholder="Your contact number"
+                        autocomplete="tel"
+                    >
+
+                    <label for="registerRole">Your role</label>
+                    <select name="role" id="registerRole" required>
+                        <option value="passenger">Passenger</option>
+                        <option value="vendor">Food vendor</option>
+                        <option value="expert">Quality expert</option>
+                    </select>
+
+                    <label for="registerPassword">Password</label>
+                    <input
+                        id="registerPassword"
+                        name="password"
+                        type="password"
+                        required
+                        minlength="6"
+                        placeholder="At least 6 characters"
+                        autocomplete="new-password"
+                    >
+
+                    <label for="confirmPassword">Confirm password</label>
+                    <input
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        type="password"
+                        required
+                        minlength="6"
+                        placeholder="Enter password again"
+                        autocomplete="new-password"
+                    >
+
+                    <button type="submit" class="rb-submit">
+                        CREATE ACCOUNT <span>↗</span>
+                    </button>
+
+                    <p class="form-message" aria-live="polite"></p>
+
+                </form>
+
+                <p class="rb-modal-switch">
+                    Already have an account?
+
+                    <a href="#login" data-open-login>
+                        Log in ↗
+                    </a>
+                </p>
+
+                <div class="rb-modal-note">
+                    DEMO VERSION · ACCOUNTS STAY IN THIS BROWSER
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- SCRIPTS: KEEP THIS ORDER -->
+    <script src="js/store.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+
+</body>
 </html>

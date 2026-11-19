@@ -1,0 +1,309 @@
+
+/* ==========================================
+   RAILBITE LOGIN POPUP
+========================================== */
+
+.login-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.login-modal.active {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* DARK BACKGROUND */
+
+.login-modal-overlay {
+    position: absolute;
+    inset: 0;
+
+    background: rgba(20, 18, 15, 0.78);
+    backdrop-filter: blur(7px);
+}
+
+/* POPUP BOX */
+
+.login-modal-box {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 480px;
+    max-height: 92vh;
+    overflow-y: auto;
+
+    background: #f5f0e6;
+    color: #211f1b;
+
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 25px 90px rgba(0, 0, 0, 0.35);
+
+    transform: translateY(25px) scale(0.97);
+    transition: transform 0.3s ease;
+}
+
+.login-modal.active .login-modal-box {
+    transform: translateY(0) scale(1);
+}
+
+/* CLOSE BUTTON */
+
+.login-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 18px;
+    z-index: 2;
+
+    width: 38px;
+    height: 38px;
+
+    border: 1px solid #d5cdbd;
+    border-radius: 50%;
+
+    background: transparent;
+    color: #211f1b;
+
+    font-size: 27px;
+    line-height: 1;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.login-modal-close:hover {
+    background: #c74332;
+    border-color: #c74332;
+    color: white;
+}
+
+/* POPUP HEADER */
+
+.login-modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    padding: 23px 28px;
+    border-bottom: 1px solid #dcd4c6;
+}
+
+.login-modal-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+
+.login-modal-edition {
+    padding-right: 35px;
+    color: #827b70;
+
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+/* POPUP CONTENT */
+
+.login-modal-content {
+    padding: 35px 38px 28px;
+}
+
+.login-modal-kicker {
+    color: #bd4939;
+
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+
+.login-modal-content h2 {
+    margin: 13px 0 10px;
+
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(38px, 7vw, 54px);
+    line-height: 1.04;
+    font-weight: 600;
+    letter-spacing: -1.5px;
+}
+
+.login-modal-content h2 em {
+    color: #bd4939;
+    font-weight: 500;
+}
+
+.login-modal-description {
+    margin: 0 0 25px;
+    color: #777064;
+
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* LOGIN FORM */
+
+#loginForm {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+#loginForm label {
+    margin-top: 7px;
+
+    color: #39352e;
+
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+#loginForm input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+
+    padding: 13px 14px;
+
+    border: 1px solid #d7cebf;
+    border-radius: 0;
+
+    outline: none;
+    background: #fffdf8;
+    color: #211f1b;
+
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+
+    transition: border-color 0.2s ease;
+}
+
+#loginForm input:focus {
+    border-color: #bd4939;
+}
+
+/* LOGIN BUTTON */
+
+.login-modal-submit {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    width: 100%;
+    min-height: 52px;
+
+    margin-top: 14px;
+    padding: 0 18px;
+
+    border: none;
+    background: #bd4939;
+    color: white;
+
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.login-modal-submit:hover {
+    background: #963729;
+}
+
+.login-modal-submit span {
+    font-size: 19px;
+}
+
+/* REGISTER LINK */
+
+.login-modal-register {
+    margin: 21px 0;
+
+    color: #777064;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    text-align: center;
+}
+
+.login-modal-register a {
+    color: #bd4939;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.login-modal-register a:hover {
+    text-decoration: underline;
+}
+
+/* FOOTER INSIDE POPUP */
+
+.login-modal-note {
+    padding-top: 17px;
+    border-top: 1px solid #dcd4c6;
+
+    color: #898174;
+
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+/* PAGE SCROLL LOCK */
+
+body.login-modal-open {
+    overflow: hidden;
+}
+
+/* FORM MESSAGE */
+
+.login-modal .form-message {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* MOBILE DESIGN */
+
+@media (max-width: 520px) {
+
+    .login-modal {
+        padding: 12px;
+    }
+
+    .login-modal-content {
+        padding: 30px 23px 24px;
+    }
+
+    .login-modal-top {
+        padding: 20px 22px;
+    }
+
+    .login-modal-edition {
+        font-size: 8px;
+    }
+
+    .login-modal-content h2 {
+        font-size: 42px;
+    }
+}

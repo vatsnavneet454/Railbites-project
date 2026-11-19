@@ -1,0 +1,366 @@
+
+/* ==========================================
+   RAILBITE LOGIN + REGISTER POPUPS
+   Works with the editorial homepage theme
+========================================== */
+
+.rb-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 18px;
+
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.rb-modal.active {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.rb-modal-overlay {
+    position: absolute;
+    inset: 0;
+
+    background: rgba(20, 18, 15, 0.82);
+    backdrop-filter: blur(7px);
+}
+
+.rb-modal-dialog {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 490px;
+    max-height: 92vh;
+
+    overflow-y: auto;
+
+    background: var(--cream);
+    color: var(--black);
+
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 25px 90px rgba(0, 0, 0, 0.4);
+
+    transform: translateY(25px) scale(0.97);
+    transition: transform 0.3s ease;
+}
+
+.rb-modal.active .rb-modal-dialog {
+    transform: translateY(0) scale(1);
+}
+
+.rb-register-dialog {
+    max-width: 530px;
+}
+
+.rb-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 18px;
+    z-index: 3;
+
+    width: 38px;
+    height: 38px;
+
+    border: 1px solid var(--cream-dark);
+    border-radius: 50%;
+
+    background: transparent;
+    color: var(--black);
+
+    font-size: 27px;
+    line-height: 1;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.rb-modal-close:hover {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+}
+
+/* TOP BAR */
+
+.rb-modal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 22px 28px;
+
+    border-bottom: 1px solid var(--cream-dark);
+}
+
+.rb-modal-brand {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+
+.rb-modal-edition {
+    padding-right: 35px;
+
+    color: var(--grey);
+
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+/* CONTENT */
+
+.rb-modal-content {
+    padding: 32px 38px 27px;
+}
+
+.rb-modal-kicker {
+    color: var(--red);
+
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+}
+
+.rb-modal-content h2 {
+    margin: 13px 0 10px;
+
+    font-family: var(--serif);
+    font-size: clamp(39px, 7vw, 53px);
+    line-height: 1.05;
+    font-weight: 600;
+    letter-spacing: -1.5px;
+}
+
+.rb-modal-content h2 em {
+    color: var(--red);
+    font-weight: 500;
+}
+
+.rb-modal-description {
+    margin: 0 0 23px;
+
+    color: var(--grey);
+
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* FORM */
+
+.rb-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.rb-form label {
+    margin-top: 7px;
+
+    color: var(--black);
+
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.rb-form input,
+.rb-form select {
+    display: block;
+    width: 100%;
+    min-height: 47px;
+
+    padding: 12px 14px;
+
+    border: 1px solid #d7cebf;
+    border-radius: 0;
+
+    outline: none;
+
+    background: var(--white);
+    color: var(--black);
+
+    font-family: var(--sans);
+    font-size: 13px;
+
+    transition: border-color 0.2s ease;
+}
+
+.rb-form input:focus,
+.rb-form select:focus {
+    border-color: var(--red);
+}
+
+.rb-form input::placeholder {
+    color: #9b9387;
+}
+
+/* SUBMIT BUTTON */
+
+.rb-submit {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    width: 100%;
+    min-height: 51px;
+
+    margin-top: 14px;
+    padding: 0 18px;
+
+    border: none;
+    background: var(--red);
+    color: white;
+
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.rb-submit:hover {
+    background: var(--red-dark);
+    transform: translateY(-2px);
+}
+
+.rb-submit span {
+    font-size: 19px;
+}
+
+/* MESSAGE */
+
+.rb-form .form-message {
+    min-height: 0;
+    margin: 5px 0 0;
+
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.rb-form .form-message:empty {
+    display: none;
+}
+
+.rb-form .form-message.ok {
+    color: #24733c;
+}
+
+.rb-form .form-message.bad {
+    color: var(--red-dark);
+}
+
+/* SWITCH LOGIN / REGISTER */
+
+.rb-modal-switch {
+    margin: 20px 0;
+
+    color: var(--grey);
+
+    font-family: var(--sans);
+    font-size: 12px;
+    text-align: center;
+}
+
+.rb-modal-switch a {
+    color: var(--red);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.rb-modal-switch a:hover {
+    text-decoration: underline;
+}
+
+/* FOOTER NOTE */
+
+.rb-modal-note {
+    padding-top: 16px;
+
+    border-top: 1px solid var(--cream-dark);
+
+    color: var(--grey);
+
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+/* SCROLL LOCK */
+
+body.rb-modal-open {
+    overflow: hidden;
+}
+
+/* LOGIN POPUP */
+
+.rb-login-dialog .rb-modal-content {
+    padding-top: 38px;
+    padding-bottom: 30px;
+}
+
+/* MOBILE */
+
+@media (max-width: 520px) {
+
+    .rb-modal {
+        padding: 10px;
+    }
+
+    .rb-modal-dialog {
+        max-height: 94vh;
+    }
+
+    .rb-modal-top {
+        padding: 19px 20px;
+    }
+
+    .rb-modal-content {
+        padding: 27px 22px 23px;
+    }
+
+    .rb-modal-edition {
+        font-size: 8px;
+    }
+
+    .rb-modal-content h2 {
+        font-size: 42px;
+    }
+
+    .rb-modal-close {
+        top: 11px;
+        right: 12px;
+        width: 34px;
+        height: 34px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rb-modal,
+    .rb-modal-dialog,
+    .rb-submit {
+        transition: none;
+    }
+}
