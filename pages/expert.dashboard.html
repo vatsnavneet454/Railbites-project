@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quality Expert Dashboard | RailBite</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/expert.css">
+</head>
+
+<body class="expert-body">
+
+    <aside class="expert-sidebar">
+        <a class="logo" href="../index.html">
+            <span class="logo-mark">R</span>
+            railbite<span class="logo-dot">.</span>
+        </a>
+
+        <div class="expert-profile">
+            <div class="expert-avatar" id="expertAvatar">Q</div>
+            <div>
+                <strong id="expertName">Quality Expert</strong>
+                <small>Inspection workspace</small>
+            </div>
+        </div>
+
+        <p class="expert-side-label">QUALITY MANAGEMENT</p>
+
+        <nav class="expert-nav">
+            <button type="button" class="expert-nav-item active" data-page="overview">
+                ⌂ Overview
+            </button>
+            <button type="button" class="expert-nav-item" data-page="inspections">
+                ✓ Inspections
+            </button>
+            <button type="button" class="expert-nav-item" data-page="vendors">
+                ★ Vendor Ratings
+            </button>
+            <button type="button" class="expert-nav-item" data-page="complaints">
+                ⚑ Complaints
+            </button>
+            <button type="button" class="expert-nav-item" data-page="reports">
+                ▣ Reports
+            </button>
+        </nav>
+
+        <div class="expert-sidebar-bottom">
+            <a href="../index.html" class="expert-home-link">
+                ← Back to homepage
+            </a>
+            <button type="button" class="expert-logout" id="logoutBtn">
+                Log out ↗
+            </button>
+        </div>
+    </aside>
+
+    <main class="expert-main">
+
+        <header class="expert-header">
+            <div>
+                <span class="expert-eyebrow">RAILBITE / QUALITY EXPERT</span>
+                <h1>Quality & Hygiene Dashboard</h1>
+                <p>Monitor food safety and maintain inspection records.</p>
+            </div>
+            <span class="expert-role-tag">Quality workspace</span>
+        </header>
+
+        <!-- OVERVIEW -->
+        <section id="overview" class="expert-page active">
+
+            <div class="expert-banner">
+                <div class="expert-banner-content">
+                    <span>SAFER FOOD, BETTER JOURNEYS</span>
+                    <h2>Every inspection<br>makes a difference.</h2>
+                    <p>
+                        Review hygiene practices, record observations
+                        and help make food information clearer.
+                    </p>
+                    <button type="button" data-open="inspections">
+                        Start inspection →
+                    </button>
+                </div>
+
+                <img
+                    src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1000&q=85"
+                    alt="Food preparation in a kitchen">
+            </div>
+
+            <div class="expert-stats">
+                <article>
+                    <span>Inspections</span>
+                    <strong id="inspectionCount">0</strong>
+                    <small>Total recorded</small>
+                </article>
+                <article>
+                    <span>Vendors assessed</span>
+                    <strong id="vendorCount">0</strong>
+                    <small>Unique vendors</small>
+                </article>
+                <article>
+                    <span>Average score</span>
+                    <strong id="averageScore">—</strong>
+                    <small>Latest assessments</small>
+                </article>
+                <article>
+                    <span>Complaints</span>
+                    <strong id="complaintCount">0</strong>
+                    <small>Reports received</small>
+                </article>
+            </div>
+
+            <div class="expert-section-title">
+                <div>
+                    <span class="expert-eyebrow">RECENT ACTIVITY</span>
+                    <h2>Latest inspections</h2>
+                </div>
+                <button type="button" class="expert-text-button" data-open="reports">
+                    View reports →
+                </button>
+            </div>
+
+            <div class="expert-panel" id="recentInspections"></div>
+        </section>
+
+        <!-- INSPECTIONS -->
+        <section id="inspections" class="expert-page">
+            <div class="expert-section-title">
+                <div>
+                    <span class="expert-eyebrow">FOOD SAFETY ASSESSMENT</span>
+                    <h2>New hygiene inspection</h2>
+                    <p>Complete the checklist to calculate a demo hygiene score.</p>
+                </div>
+            </div>
+
+            <form id="inspectionForm" class="expert-panel expert-form">
+                <label for="inspectionVendor">Select vendor</label>
+                <select id="inspectionVendor" required></select>
+
+                <label for="inspectionStation">Station / location</label>
+                <input
+                    id="inspectionStation"
+                    type="text"
+                    maxlength="100"
+                    placeholder="Example: New Delhi"
+                    required>
+
+                <h3>Inspection checklist</h3>
+
+                <label class="expert-check">
+                    <input type="checkbox" name="inspectionCheck"
+                           value="Preparation area clean">
+                    Food preparation area is clean
+                </label>
+
+                <label class="expert-check">
+                    <input type="checkbox" name="inspectionCheck"
+                           value="Food storage appropriate">
+                    Food is stored appropriately
+                </label>
+
+                <label class="expert-check">
+                    <input type="checkbox" name="inspectionCheck"
+                           value="Staff hygiene maintained">
+                    Staff follow personal hygiene practices
+                </label>
+
+                <label class="expert-check">
+                    <input type="checkbox" name="inspectionCheck"
+                           value="Ingredients checked">
+                    Ingredients are fresh and properly checked
+                </label>
+
+                <label class="expert-check">
+                    <input type="checkbox" name="inspectionCheck"
+                           value="Utensils sanitised">
+                    Utensils and equipment are cleaned
+                </label>
+
+                <label for="inspectionNotes">Inspection observations</label>
+                <textarea
+                    id="inspectionNotes"
+                    rows="4"
+                    placeholder="Describe your observations..."
+                    required></textarea>
+
+                <div class="expert-score-preview">
+                    <span>Calculated demo hygiene score</span>
+                    <strong id="scorePreview">0%</strong>
+                    <small>Each checked item contributes 20 points.</small>
+                </div>
+
+                <button type="submit" class="expert-primary-button">
+                    Save inspection →
+                </button>
+
+                <p id="inspectionMessage" class="expert-form-message"
+                   aria-live="polite"></p>
+            </form>
+        </section>
+
+        <!-- VENDORS -->
+        <section id="vendors" class="expert-page">
+            <div class="expert-section-title">
+                <div>
+                    <span class="expert-eyebrow">HYGIENE RATINGS</span>
+                    <h2>Vendor inspection scores</h2>
+                    <p>Ratings reflect the latest demo inspection for each vendor.</p>
+                </div>
+            </div>
+
+            <div class="expert-vendor-grid" id="vendorRatings"></div>
+        </section>
+
+        <!-- COMPLAINTS -->
+        <section id="complaints" class="expert-page">
+            <div class="expert-section-title">
+                <div>
+                    <span class="expert-eyebrow">PASSENGER REPORTS</span>
+                    <h2>Hygiene & food complaints</h2>
+                    <p>Review issues submitted through the passenger dashboard.</p>
+                </div>
+            </div>
+
+            <div class="expert-panel" id="expertComplaints"></div>
+        </section>
+
+        <!-- REPORTS -->
+        <section id="reports" class="expert-page">
+            <div class="expert-section-title">
+                <div>
+                    <span class="expert-eyebrow">INSPECTION RECORDS</span>
+                    <h2>Inspection reports</h2>
+                    <p>Review saved assessments and export a CSV report.</p>
+                </div>
+
+                <button type="button" class="expert-primary-button" id="exportBtn">
+                    Export CSV ↓
+                </button>
+            </div>
+
+            <div class="expert-panel" id="inspectionReports"></div>
+        </section>
+
+        <p class="expert-disclaimer">
+            RailBite is a student demonstration project. Inspection scores
+            are generated from a simplified checklist and are not official
+            FSSAI ratings, IRCTC inspection results or food safety certifications.
+        </p>
+    </main>
+
+    <script src="../js/store.js"></script>
+    <script src="../js/expert.js"></script>
+</body>
+</html>

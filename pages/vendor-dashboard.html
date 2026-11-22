@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Dashboard | RailBite</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/vendor.css">
+</head>
+<body class="vendor-body">
+
+    <aside class="vendor-sidebar">
+        <a href="../index.html" class="logo">
+            <span class="logo-mark">R</span>
+            railbite<span class="logo-dot">.</span>
+        </a>
+
+        <div class="vendor-profile">
+            <div class="vendor-avatar">V</div>
+            <div>
+                <strong id="vendorName">Food Vendor</strong>
+                <small>Vendor workspace</small>
+            </div>
+        </div>
+
+        <p class="vendor-side-label">MANAGEMENT</p>
+
+        <nav class="vendor-nav">
+            <button class="vendor-nav-item active" data-page="overview">⌂ Overview</button>
+            <button class="vendor-nav-item" data-page="menu">🍽 Menu Management</button>
+            <button class="vendor-nav-item" data-page="orders">▣ Incoming Orders</button>
+            <button class="vendor-nav-item" data-page="hygiene">✦ Hygiene Checks</button>
+            <button class="vendor-nav-item" data-page="feedback">★ Feedback</button>
+        </nav>
+
+        <a class="vendor-home-link" href="../index.html">← Back to homepage</a>
+        <button class="vendor-logout" id="logoutBtn">Log out ↗</button>
+    </aside>
+
+    <main class="vendor-main">
+        <header class="vendor-header">
+            <div>
+                <span class="vendor-eyebrow">RAILBITE / VENDOR</span>
+                <h1>Welcome, <span id="welcomeVendor">Food Vendor</span></h1>
+                <p>Manage your food business from one simple workspace.</p>
+            </div>
+            <span class="vendor-role-tag">Vendor workspace</span>
+        </header>
+
+        <section id="overview" class="vendor-page active">
+            <div class="vendor-banner">
+                <div>
+                    <span>YOUR FOOD BUSINESS, ON TRACK</span>
+                    <h2>Serve better.<br>Grow with confidence.</h2>
+                    <p>Manage orders, organise your menu and keep daily hygiene records.</p>
+                    <button data-open="orders">View incoming orders →</button>
+                </div>
+                <img
+                    src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1000&q=85"
+                    alt="Restaurant kitchen preparing food">
+            </div>
+
+            <div class="vendor-stats">
+                <article>
+                    <span>Menu items</span>
+                    <strong id="menuCount">0</strong>
+                    <small>Available food options</small>
+                </article>
+                <article>
+                    <span>Incoming orders</span>
+                    <strong id="orderCount">0</strong>
+                    <small>Orders awaiting action</small>
+                </article>
+                <article>
+                    <span>Completed orders</span>
+                    <strong id="completedCount">0</strong>
+                    <small>Demo orders completed</small>
+                </article>
+                <article>
+                    <span>Hygiene checks</span>
+                    <strong id="checkCount">0</strong>
+                    <small>Checks recorded</small>
+                </article>
+            </div>
+
+            <div class="vendor-section-title">
+                <div>
+                    <span class="vendor-eyebrow">BUSINESS ACTIVITY</span>
+                    <h2>Recent orders</h2>
+                </div>
+                <button data-open="orders" class="vendor-text-button">View all →</button>
+            </div>
+
+            <div class="vendor-panel" id="recentVendorOrders"></div>
+        </section>
+
+        <section id="menu" class="vendor-page">
+            <div class="vendor-section-title">
+                <div>
+                    <span class="vendor-eyebrow">FOOD CATALOGUE</span>
+                    <h2>Manage your menu</h2>
+                    <p>Add food items and update their availability.</p>
+                </div>
+            </div>
+
+            <form id="addFoodForm" class="vendor-panel vendor-form">
+                <h3>Add a new food item</h3>
+
+                <label for="foodName">Food name</label>
+                <input id="foodName" type="text" maxlength="80" required
+                    placeholder="Example: Veg Thali">
+
+                <label for="foodCategory">Category</label>
+                <select id="foodCategory" required>
+                    <option value="Meals">Meals</option>
+                    <option value="Snacks">Snacks</option>
+                    <option value="Drinks">Drinks</option>
+                </select>
+
+                <label for="foodPrice">Price (₹)</label>
+                <input id="foodPrice" type="number" min="1" max="10000" required
+                    placeholder="120">
+
+                <label for="foodImage">Photo URL (optional)</label>
+                <input id="foodImage" type="url"
+                    placeholder="https://images.unsplash.com/...">
+
+                <button class="vendor-primary-button" type="submit">
+                    Add food item →
+                </button>
+            </form>
+
+            <div class="vendor-section-title"><h2>Current menu</h2></div>
+            <div class="vendor-menu-grid" id="vendorMenuList"></div>
+        </section>
+
+        <section id="orders" class="vendor-page">
+            <div class="vendor-section-title">
+                <div>
+                    <span class="vendor-eyebrow">ORDER MANAGEMENT</span>
+                    <h2>Incoming orders</h2>
+                    <p>Update the progress of orders assigned to your vendor.</p>
+                </div>
+            </div>
+
+            <div class="vendor-panel" id="vendorOrdersList"></div>
+        </section>
+
+        <section id="hygiene" class="vendor-page">
+            <div class="vendor-section-title">
+                <div>
+                    <span class="vendor-eyebrow">FOOD SAFETY</span>
+                    <h2>Daily hygiene checklist</h2>
+                    <p>Record the safety checks performed in your kitchen.</p>
+                </div>
+            </div>
+
+            <form id="hygieneForm" class="vendor-panel vendor-form">
+                <h3>Today's hygiene check</h3>
+
+                <label class="vendor-check">
+                    <input type="checkbox" name="hygiene" value="Clean preparation area">
+                    Preparation area cleaned
+                </label>
+
+                <label class="vendor-check">
+                    <input type="checkbox" name="hygiene" value="Safe food storage">
+                    Food stored safely
+                </label>
+
+                <label class="vendor-check">
+                    <input type="checkbox" name="hygiene" value="Staff hand hygiene">
+                    Staff hand hygiene checked
+                </label>
+
+                <label class="vendor-check">
+                    <input type="checkbox" name="hygiene" value="Fresh ingredients">
+                    Ingredients checked for freshness
+                </label>
+
+                <label class="vendor-check">
+                    <input type="checkbox" name="hygiene" value="Clean utensils">
+                    Utensils and equipment cleaned
+                </label>
+
+                <label for="hygieneNotes">Additional notes</label>
+                <textarea id="hygieneNotes" rows="4"
+                    placeholder="Write any observations..."></textarea>
+
+                <button class="vendor-primary-button" type="submit">
+                    Save hygiene check →
+                </button>
+            </form>
+
+            <div class="vendor-section-title"><h2>Check history</h2></div>
+            <div class="vendor-panel" id="hygieneHistory"></div>
+        </section>
+
+        <section id="feedback" class="vendor-page">
+            <div class="vendor-section-title">
+                <div>
+                    <span class="vendor-eyebrow">PASSENGER EXPERIENCE</span>
+                    <h2>Passenger feedback</h2>
+                    <p>See reviews and complaints submitted for your vendor.</p>
+                </div>
+            </div>
+
+            <div class="vendor-panel">
+                <h3>Reviews</h3>
+                <div id="vendorReviews"></div>
+            </div>
+
+            <div class="vendor-panel">
+                <h3>Complaints</h3>
+                <div id="vendorComplaints"></div>
+            </div>
+        </section>
+
+        <p class="vendor-disclaimer">
+            Student demonstration only. Vendor records and hygiene checks
+            are self-reported demo data, not official inspection results.
+        </p>
+    </main>
+
+    <script src="../js/vendor.js"></script>
+</body>
+</html>

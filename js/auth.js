@@ -1,376 +1,470 @@
 
-// =====================================
-// RAILBITE AUTHENTICATION
-// Browser storage demo version
-// =====================================
+"use strict";
 
+// ==========================================
+// RAILBITE AUTHENTICATION
+// Browser-storage demo version
+// ==========================================
+
+// Correct dashboard filenames
+// All dashboard files must be inside /pages/
 const dashboardRoutes = {
-    passenger: "passenger.html",
-    vendor: "vendor.html",
-    expert: "expert.html"
+    passenger: "passenger-dashboard.html",
+    vendor: "vendor-dashboard.html",
+    expert: "expert-dashboard.html"
 };
 
-// =====================================
+const allowedRoles = Object.keys(dashboardRoutes);
+
+// ==========================================
 // DISPLAY FORM MESSAGE
-// =====================================
+// ==========================================
 
 function showMessage(form, message, success = false) {
-
     if (!form) return;
 
     const messageElement = form.querySelector(".form-message");
 
-    if (!messageElement) return;
+    if (!messageElement) {
+        if (!success) {
+            alert(message);
+        }
+        return;
+    }
 
     messageElement.textContent = message;
 
     messageElement.className = success
         ? "form-message ok"
         : "form-message bad";
-
 }
 
-// =====================================
+// ==========================================
+// CHECK STORAGE SYSTEM
+// ==========================================
+
+function storageAvailable() {
+    return (
+        typeof RB !== "undefined" &&
+        RB !== null &&
+        typeof RB.K === "object" &&
+        typeof RB.get === "function" &&
+        typeof RB.set === "function" &&
+        RB.K.users != null &&
+        RB.K.session != null
+    );
+}
+
+// ==========================================
 // GET CORRECT DASHBOARD URL
-// =====================================
+// ==========================================
 
 function getDashboardUrl(role) {
+    const normalizedRole = String(role || "")
+        .trim()
+        .toLowerCase();
 
-    const dashboardFile = dashboardRoutes[role];
+    const dashboardFile = dashboardRoutes[normalizedRole];
 
     if (!dashboardFile) {
         return null;
     }
 
-    const currentPath = window.location.pathname;
+    // auth.js is located in /js/
+    // dashboard files are located in /pages/
+    const scriptElement = [...document.scripts].find(
+        script => {
+            const src = script.getAttribute("src") || "";
+            return /(?:^|\/)auth\.js(?:\?|#|$)/i.test(src);
+        }
+    );
 
-    // On pages/login.html or pages/register.html
-    // dashboards are in the same pages folder.
-    const isInsidePagesFolder =
-        /\/pages\/(login|register)\.html$/i.test(currentPath);
+    if (scriptElement) {
+        const scriptUrl = new URL(
+            scriptElement.getAttribute("src"),
+            document.baseURI
+        );
 
-    if (isInsidePagesFolder) {
-        return new URL(dashboardFile, window.location.href).href;
+        return new URL(
+            "../pages/" + dashboardFile,
+            scriptUrl
+        ).href;
     }
 
-    // On the homepage, dashboards are inside /pages/
+    // Fallback for login.html/register.html
+    if (/\/pages\/[^/]+\.html$/i.test(window.location.pathname)) {
+        return new URL(
+            dashboardFile,
+            window.location.href
+        ).href;
+    }
+
+    // Fallback for index.html
     return new URL(
         "pages/" + dashboardFile,
-        window.location.href
+        document.baseURI
     ).href;
-
 }
 
-// =====================================
+// ==========================================
 // SAVE SESSION AND REDIRECT
-// =====================================
+// ==========================================
 
 function loginAndRedirect(user, form) {
+    if (!storageAvailable()) {
+        showMessage(
+            form,
+            "Storage system is unavailable. Check js/store.js."
+        );
+        return;
+    }
 
-    const dashboardUrl = getDashboardUrl(user.role);
+    const role = String(user.role || "")
+        .trim()
+        .toLowerCase();
+
+    const dashboardUrl = getDashboardUrl(role);
 
     if (!dashboardUrl) {
-
         showMessage(
             form,
             "This account role does not have a dashboard configured."
         );
-
         return;
-
     }
 
     try {
-
+        // Save logged-in user session
         RB.set(RB.K.session, {
             id: user.id,
             name: user.name,
             email: user.email,
-            role: user.role
+            role: role
         });
+
+        // Compatibility with existing passenger dashboard
+        if (role === "passenger") {
+            localStorage.setItem(
+                "wayfoodPassenger",
+                JSON.stringify({
+                    id: user.id,
+                    name: user.name,
+                    email: user.email
+                })
+            );
+        }
+
+        // Compatibility with existing vendor dashboard
+        if (role === "vendor") {
+            const businessName =
+                user.businessName ||
+                user.vendorName ||
+                user.name;
+
+            localStorage.setItem(
+                "wayfoodVendor",
+                JSON.stringify({
+                    id: user.id,
+                    name: user.name,
+                    vendorName: businessName,
+                    businessName: businessName,
+                    email: user.email
+                })
+            );
+        }
 
         showMessage(
             form,
-            "Success! Opening your RailBite workspace...",
+            "Login successful! Opening your RailBite dashboard...",
             true
         );
 
-        setTimeout(() => {
-
-            window.location.href = dashboardUrl;
-
-        }, 700);
+        // Open correct dashboard
+        window.setTimeout(function () {
+            window.location.assign(dashboardUrl);
+        }, 500);
 
     } catch (error) {
-
         console.error("Session error:", error);
 
         showMessage(
             form,
-            "Unable to save your session. Please check browser storage."
+            "Unable to save your session. Check browser storage."
         );
-
     }
-
 }
 
-// =====================================
+// ==========================================
 // REGISTER FORM
-// Works on homepage popup and register.html
-// =====================================
+// ==========================================
 
 const registerForm = document.getElementById("registerForm");
 
 if (registerForm) {
 
-    // Select role from URL on standalone register page
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(
+        window.location.search
+    );
 
-    const roleSelect = registerForm.querySelector('[name="role"]');
+    const roleSelect = registerForm.querySelector(
+        '[name="role"]'
+    );
 
-    const requestedRole = params.get("role");
+    const requestedRole = String(
+        params.get("role") || ""
+    ).toLowerCase();
 
-    const allowedRoles = [
-        "passenger",
-        "vendor",
-        "expert"
-    ];
-
+    // Preselect role when registering from homepage
     if (
         roleSelect &&
         allowedRoles.includes(requestedRole)
     ) {
-
         roleSelect.value = requestedRole;
-
     }
 
-    registerForm.addEventListener("submit", event => {
+    registerForm.addEventListener(
+        "submit",
+        function (event) {
+            event.preventDefault();
 
-        event.preventDefault();
+            if (!storageAvailable()) {
+                showMessage(
+                    registerForm,
+                    "Storage system is unavailable. Check js/store.js."
+                );
+                return;
+            }
 
-        const formData = new FormData(registerForm);
+            const formData = new FormData(registerForm);
 
-        const name = String(
-            formData.get("name") || ""
-        ).trim();
+            const name = String(
+                formData.get("name") || ""
+            ).trim();
 
-        const email = String(
-            formData.get("email") || ""
-        ).trim().toLowerCase();
+            const email = String(
+                formData.get("email") || ""
+            ).trim().toLowerCase();
 
-        const phone = String(
-            formData.get("phone") || ""
-        ).trim();
+            const phone = String(
+                formData.get("phone") || ""
+            ).trim();
 
-        const role = String(
-            formData.get("role") || ""
-        );
+            const role = String(
+                formData.get("role") || ""
+            ).trim().toLowerCase();
 
-        const password = String(
-            formData.get("password") || ""
-        );
-
-        const confirmPassword = String(
-            formData.get("confirmPassword") || ""
-        );
-
-        // Check name
-        if (name.length < 2) {
-
-            showMessage(
-                registerForm,
-                "Please enter your full name."
+            const password = String(
+                formData.get("password") || ""
             );
 
-            return;
-
-        }
-
-        // Check email
-        if (!email) {
-
-            showMessage(
-                registerForm,
-                "Please enter your email address."
+            const confirmPassword = String(
+                formData.get("confirmPassword") || ""
             );
 
-            return;
+            // Validate name
+            if (name.length < 2) {
+                showMessage(
+                    registerForm,
+                    "Please enter your full name."
+                );
+                return;
+            }
 
-        }
+            // Validate email
+            if (!email) {
+                showMessage(
+                    registerForm,
+                    "Please enter your email address."
+                );
+                return;
+            }
 
-        // Check phone
-        if (!/^[0-9+ -]{8,15}$/.test(phone)) {
+            // Validate phone
+            if (!/^[0-9+ -]{8,15}$/.test(phone)) {
+                showMessage(
+                    registerForm,
+                    "Please enter a valid mobile number."
+                );
+                return;
+            }
 
-            showMessage(
-                registerForm,
-                "Please enter a valid mobile number."
-            );
+            // Validate role
+            if (!allowedRoles.includes(role)) {
+                showMessage(
+                    registerForm,
+                    "Please select a valid account role."
+                );
+                return;
+            }
 
-            return;
+            // Validate password
+            if (password.length < 6) {
+                showMessage(
+                    registerForm,
+                    "Password must contain at least 6 characters."
+                );
+                return;
+            }
 
-        }
+            // Confirm password
+            if (password !== confirmPassword) {
+                showMessage(
+                    registerForm,
+                    "Your passwords do not match."
+                );
+                return;
+            }
 
-        // Check role
-        if (!allowedRoles.includes(role)) {
+            try {
+                const users = RB.get(RB.K.users, []);
 
-            showMessage(
-                registerForm,
-                "Please select a valid account role."
-            );
+                if (!Array.isArray(users)) {
+                    showMessage(
+                        registerForm,
+                        "Account data is invalid. Please check storage."
+                    );
+                    return;
+                }
 
-            return;
+                // Check duplicate email
+                const existingUser = users.find(
+                    function (user) {
+                        return String(user.email || "")
+                            .trim()
+                            .toLowerCase() === email;
+                    }
+                );
 
-        }
+                if (existingUser) {
+                    showMessage(
+                        registerForm,
+                        "This email is already registered. Please log in."
+                    );
+                    return;
+                }
 
-        // Check password length
-        if (password.length < 6) {
+                // Create account
+                const newUser = {
+                    id: Date.now(),
+                    name: name,
+                    email: email,
+                    phone: phone,
+                    role: role,
+                    password: password,
+                    joined: new Date().toISOString()
+                };
 
-            showMessage(
-                registerForm,
-                "Password must contain at least 6 characters."
-            );
+                // Save vendor business name if provided
+                const businessName = String(
+                    formData.get("businessName") ||
+                    formData.get("vendorName") ||
+                    ""
+                ).trim();
 
-            return;
+                if (role === "vendor" && businessName) {
+                    newUser.businessName = businessName;
+                }
 
-        }
+                // Save account
+                users.push(newUser);
+                RB.set(RB.K.users, users);
 
-        // Check matching passwords
-        if (password !== confirmPassword) {
+                // Automatically log in after registration
+                loginAndRedirect(newUser, registerForm);
 
-            showMessage(
-                registerForm,
-                "Your passwords do not match."
-            );
-
-            return;
-
-        }
-
-        try {
-
-            // Get existing users
-            const users = RB.get(RB.K.users, []);
-
-            // Prevent duplicate accounts
-            const existingUser = users.find(user =>
-                user.email.toLowerCase() === email
-            );
-
-            if (existingUser) {
+            } catch (error) {
+                console.error("Registration error:", error);
 
                 showMessage(
                     registerForm,
-                    "This email is already registered. Please log in."
+                    "Unable to create your account. Check browser storage."
                 );
-
-                return;
-
             }
-
-            // Create new user
-            const newUser = {
-                id: Date.now(),
-                name: name,
-                email: email,
-                phone: phone,
-                role: role,
-                password: password,
-                joined: new Date().toISOString()
-            };
-
-            // Save user
-            users.push(newUser);
-
-            RB.set(RB.K.users, users);
-
-            // Automatically log in after registration
-            loginAndRedirect(newUser, registerForm);
-
-        } catch (error) {
-
-            console.error("Registration error:", error);
-
-            showMessage(
-                registerForm,
-                "Unable to create your account. Please check browser storage."
-            );
-
         }
-
-    });
-
+    );
 }
 
-// =====================================
+// ==========================================
 // LOGIN FORM
-// Works on homepage popup and login.html
-// =====================================
+// ==========================================
 
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
 
-    loginForm.addEventListener("submit", event => {
+    loginForm.addEventListener(
+        "submit",
+        function (event) {
+            event.preventDefault();
 
-        event.preventDefault();
+            if (!storageAvailable()) {
+                showMessage(
+                    loginForm,
+                    "Storage system is unavailable. Check js/store.js."
+                );
+                return;
+            }
 
-        const formData = new FormData(loginForm);
+            const formData = new FormData(loginForm);
 
-        const email = String(
-            formData.get("email") || ""
-        ).trim().toLowerCase();
+            const email = String(
+                formData.get("email") || ""
+            ).trim().toLowerCase();
 
-        const password = String(
-            formData.get("password") || ""
-        );
-
-        if (!email || !password) {
-
-            showMessage(
-                loginForm,
-                "Please enter your email and password."
+            const password = String(
+                formData.get("password") || ""
             );
 
-            return;
+            if (!email || !password) {
+                showMessage(
+                    loginForm,
+                    "Please enter your email and password."
+                );
+                return;
+            }
 
-        }
+            try {
+                const users = RB.get(RB.K.users, []);
 
-        try {
+                if (!Array.isArray(users)) {
+                    showMessage(
+                        loginForm,
+                        "Account data is invalid. Please check storage."
+                    );
+                    return;
+                }
 
-            // Find matching user
-            const users = RB.get(RB.K.users, []);
+                // Find matching account
+                const user = users.find(
+                    function (account) {
+                        return (
+                            String(account.email || "")
+                                .trim()
+                                .toLowerCase() === email &&
+                            account.password === password
+                        );
+                    }
+                );
 
-            const user = users.find(account =>
-                account.email.toLowerCase() === email &&
-                account.password === password
-            );
+                if (!user) {
+                    showMessage(
+                        loginForm,
+                        "We couldn't match those details. Check them or create an account."
+                    );
+                    return;
+                }
 
-            if (!user) {
+                // Login and redirect based on account role
+                loginAndRedirect(user, loginForm);
+
+            } catch (error) {
+                console.error("Login error:", error);
 
                 showMessage(
                     loginForm,
-                    "We couldn't match those details. Check them or create an account."
+                    "Unable to log in. Please try again."
                 );
-
-                return;
-
             }
-
-            // Save session and redirect
-            loginAndRedirect(user, loginForm);
-
-        } catch (error) {
-
-            console.error("Login error:", error);
-
-            showMessage(
-                loginForm,
-                "Unable to log in. Please try again."
-            );
-
         }
-
-    });
-
+    );
 }

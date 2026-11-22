@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passenger Dashboard | RailBite</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/passenger.css">
+</head>
+<body class="passenger-body">
+
+    <aside class="passenger-sidebar">
+        <a href="../index.html" class="logo">
+            <span class="logo-mark">R</span>
+            railbite<span class="logo-dot">.</span>
+        </a>
+
+        <div class="passenger-profile">
+            <div class="profile-icon">P</div>
+            <div>
+                <strong id="sidebarName">Passenger</strong>
+                <small>Passenger account</small>
+            </div>
+        </div>
+
+        <p class="sidebar-heading">YOUR WORKSPACE</p>
+
+        <nav class="passenger-nav">
+            <button class="nav-item active" data-page="overview">⌂ Dashboard</button>
+            <button class="nav-item" data-page="food">🍽 Explore Food</button>
+            <button class="nav-item" data-page="orders">▣ My Orders</button>
+            <button class="nav-item" data-page="reviews">★ My Reviews</button>
+            <button class="nav-item" data-page="complaints">⚑ Complaints</button>
+        </nav>
+
+        <a class="sidebar-home" href="../index.html">← Back to homepage</a>
+        <button id="logoutBtn" class="logout-button">Log out ↗</button>
+    </aside>
+
+    <main class="passenger-main">
+
+        <header class="dashboard-top">
+            <div>
+                <span class="eyebrow">RAILBITE / PASSENGER</span>
+                <h1>Welcome back, <span id="welcomeName">Traveller</span> 👋</h1>
+                <p>Good food and a smoother journey start here.</p>
+            </div>
+            <div class="dashboard-avatar" id="topAvatar">P</div>
+        </header>
+
+        <section id="overview" class="dashboard-page active">
+            <div class="welcome-banner">
+                <div>
+                    <span>YOUR JOURNEY, SERVED BETTER</span>
+                    <h2>Hungry on your<br>next train journey?</h2>
+                    <p>Discover food options and explore vendor hygiene information.</p>
+                    <button class="banner-button" data-open="food">Explore food →</button>
+                </div>
+                <img
+                    src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85"
+                    alt="Freshly prepared meal">
+            </div>
+
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <span>Total orders</span>
+                    <strong id="totalOrders">0</strong>
+                    <small>Orders placed</small>
+                </article>
+                <article class="stat-card">
+                    <span>My reviews</span>
+                    <strong id="totalReviews">0</strong>
+                    <small>Feedback shared</small>
+                </article>
+                <article class="stat-card">
+                    <span>Complaints</span>
+                    <strong id="totalComplaints">0</strong>
+                    <small>Reports submitted</small>
+                </article>
+                <article class="stat-card">
+                    <span>Available meals</span>
+                    <strong id="totalMeals">0</strong>
+                    <small>Demo food options</small>
+                </article>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">EXPLORE THE MENU</span>
+                    <h2>Something delicious awaits.</h2>
+                </div>
+                <button class="link-button" data-open="food">View all meals →</button>
+            </div>
+            <div class="food-grid" id="featuredFood"></div>
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">RECENT ACTIVITY</span>
+                    <h2>Your latest orders</h2>
+                </div>
+            </div>
+            <div class="dashboard-panel" id="recentOrders"></div>
+        </section>
+
+        <section id="food" class="dashboard-page">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">FOOD DISCOVERY</span>
+                    <h2>Explore food for your journey</h2>
+                    <p>Browse sample meals and vendor hygiene information.</p>
+                </div>
+            </div>
+            <div class="search-bar">
+                <input id="foodSearch" type="search"
+                    placeholder="Search food or vendor...">
+                <select id="foodCategory">
+                    <option value="all">All categories</option>
+                    <option value="Meals">Meals</option>
+                    <option value="Snacks">Snacks</option>
+                    <option value="Drinks">Drinks</option>
+                </select>
+            </div>
+            <div class="food-grid" id="allFood"></div>
+        </section>
+
+        <section id="orders" class="dashboard-page">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">ORDER HISTORY</span>
+                    <h2>My orders</h2>
+                    <p>Track your demo food orders here.</p>
+                </div>
+            </div>
+            <div class="dashboard-panel" id="ordersList"></div>
+        </section>
+
+        <section id="reviews" class="dashboard-page">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">YOUR FEEDBACK</span>
+                    <h2>Rate your food experience</h2>
+                </div>
+            </div>
+
+            <form id="reviewForm" class="dashboard-panel form-panel">
+                <label for="reviewVendor">Vendor</label>
+                <select id="reviewVendor" required></select>
+
+                <label for="reviewRating">Rating</label>
+                <select id="reviewRating" required>
+                    <option value="5">★★★★★ Excellent</option>
+                    <option value="4">★★★★ Good</option>
+                    <option value="3">★★★ Average</option>
+                    <option value="2">★★ Poor</option>
+                    <option value="1">★ Very poor</option>
+                </select>
+
+                <label for="reviewText">Your review</label>
+                <textarea id="reviewText" rows="4"
+                    placeholder="Tell us about your experience..."
+                    required></textarea>
+
+                <button class="primary-button" type="submit">Submit review →</button>
+            </form>
+
+            <div class="section-heading"><h2>Previous reviews</h2></div>
+            <div class="dashboard-panel" id="reviewsList"></div>
+        </section>
+
+        <section id="complaints" class="dashboard-page">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">REPORT AN ISSUE</span>
+                    <h2>Raise a complaint</h2>
+                </div>
+            </div>
+
+            <form id="complaintForm" class="dashboard-panel form-panel">
+                <label for="complaintVendor">Vendor</label>
+                <select id="complaintVendor" required></select>
+
+                <label for="complaintType">Issue type</label>
+                <select id="complaintType" required>
+                    <option value="Food quality">Food quality</option>
+                    <option value="Hygiene concern">Hygiene concern</option>
+                    <option value="Late delivery">Late delivery</option>
+                    <option value="Wrong order">Wrong order</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label for="complaintText">Describe the issue</label>
+                <textarea id="complaintText" rows="4"
+                    placeholder="Explain what happened..."
+                    required></textarea>
+
+                <button class="primary-button" type="submit">Submit complaint →</button>
+            </form>
+
+            <div class="section-heading"><h2>Submitted complaints</h2></div>
+            <div class="dashboard-panel" id="complaintsList"></div>
+        </section>
+
+        <p class="dashboard-disclaimer">
+            RailBite is a student demonstration project. Food, vendors, hygiene
+            ratings and orders shown here are illustrative, not verified IRCTC data.
+        </p>
+    </main>
+
+    <script src="../js/passenger.js"></script>
+</body>
+</html>
