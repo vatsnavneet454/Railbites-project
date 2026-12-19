@@ -1498,3 +1498,54 @@ button {
         transition-duration: 0.01ms !important;
     }
 }
+/* ==========================================
+   MOBILE LOGIN AND SIGN UP BUTTONS
+========================================== */
+
+.mobile-auth-actions {
+    display: none;
+}
+
+@media screen and (max-width: 768px) {
+
+    .mobile-auth-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;
+        background: #f4ead7;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+    }
+
+    .mobile-auth-actions a {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 12px;
+        font-family: "DM Mono", monospace;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 1px;
+        text-decoration: none;
+        text-align: center;
+        box-sizing: border-box;
+    }
+
+    .mobile-login {
+        background: transparent;
+        color: #24211d;
+        border: 1px solid #24211d;
+    }
+
+    .mobile-signup {
+        background: #c94026;
+        color: #ffffff;
+        border: 1px solid #c94026;
+    }
+
+    .nav-actions {
+        display: none;
+    }
+}
