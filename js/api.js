@@ -7,11 +7,10 @@
 window.RailBiteAPI = {
 
     baseURL: ["localhost", "127.0.0.1"].includes(
-        window.location.hostname
-    )
-        ? "http://127.0.0.1:3000/api"
-        : "https://railbites-project-production.up.railway.app/api",
-
+    window.location.hostname
+)
+    ? "http://127.0.0.1:3000/api"
+    : "https://railbites-project-production.up.railway.app/api",
     // ==========================================
     // COMMON API REQUEST
     // ==========================================
