@@ -227,11 +227,20 @@ if (registerForm) {
             formData.get("confirmPassword") || ""
         );
 
-        const businessName = String(
-            formData.get("businessName") ||
-            formData.get("vendorName") ||
-            ""
-        ).trim();
+        const invitationCode = String(
+    formData.get("invitationCode") || ""
+).trim();
+
+if (
+    (role === "vendor" || role === "expert") &&
+    !invitationCode
+) {
+    showMessage(
+        registerForm,
+        "A valid invitation code is required."
+    );
+    return;
+}
 
         if (name.length < 2) {
             showMessage(registerForm, "Please enter your full name.");
@@ -273,13 +282,14 @@ if (registerForm) {
         try {
 
             const result = await apiRequest("/register", {
-                name,
-                email,
-                phone,
-                role,
-                password,
-                businessName
-            });
+    name,
+    email,
+    phone,
+    role,
+    password,
+    businessName,
+    invitationCode
+});
 
             loginAndRedirect(
                 result.user,

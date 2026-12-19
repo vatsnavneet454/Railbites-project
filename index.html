@@ -801,24 +801,26 @@
                         autocomplete="tel"
                     >
 
-                    <label for="registerRole">Your role</label>
-                    <select name="role" id="registerRole" required>
-                        <option value="passenger">Passenger</option>
-                        <option value="vendor">Food vendor</option>
-                        <option value="expert">Quality expert</option>
-                    </select>
+                   <label for="registerRole">Your role</label>
 
-                    <label for="registerPassword">Password</label>
-                    <input
-                        id="registerPassword"
-                        name="password"
-                        type="password"
-                        required
-                        minlength="6"
-                        placeholder="At least 6 characters"
-                        autocomplete="new-password"
-                    >
+<select name="role" id="registerRole" required>
+    <option value="passenger">Passenger</option>
+    <option value="vendor">Food vendor</option>
+    <option value="expert">Quality expert</option>
+</select>
 
+<label for="invitationCode">
+    Invitation code (Vendor / Expert only)
+</label>
+
+<input
+    id="invitationCode"
+    name="invitationCode"
+    type="password"
+    maxlength="128"
+    placeholder="Leave blank for passenger accounts"
+    autocomplete="off"
+>
                     <label for="confirmPassword">Confirm password</label>
                     <input
                         id="confirmPassword"
@@ -847,7 +849,7 @@
                 </p>
 
                 <div class="rb-modal-note">
-                    DEMO VERSION · ACCOUNTS STAY IN THIS BROWSER
+                    RAILBITE · SECURE CLOUD ACCOUNT ACCESS
                 </div>
 
             </div>

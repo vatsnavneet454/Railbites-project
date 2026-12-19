@@ -1,5 +1,7 @@
+"use strict";
 
 document.addEventListener("DOMContentLoaded", function () {
+
     const API = window.RailBiteAPI;
     const $ = id => document.getElementById(id);
 
@@ -8,6 +10,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let orders = [];
     let complaints = [];
+
+    // ==========================================
+    // STORAGE HELPERS
+    // ==========================================
 
     function readArray(key) {
         try {
@@ -35,15 +41,19 @@ document.addEventListener("DOMContentLoaded", function () {
     function safeImage(url) {
         try {
             const parsed = new URL(url);
+
             return ["https:", "http:"].includes(parsed.protocol)
                 ? escapeHTML(parsed.href)
                 : DEFAULT_IMAGE;
+
         } catch {
             return DEFAULT_IMAGE;
         }
     }
 
-    // VENDOR PROFILE
+    // ==========================================
+    // VENDOR PROFILE AND SESSION
+    // ==========================================
 
     let registeredVendor = null;
 
@@ -55,16 +65,29 @@ document.addEventListener("DOMContentLoaded", function () {
         registeredVendor = null;
     }
 
-    if (!registeredVendor?.email) {
-        window.location.href = "login.html";
+    const token = sessionStorage.getItem("railbite_token");
+
+    if (
+        !registeredVendor?.email ||
+        registeredVendor.role !== "vendor" ||
+        !token
+    ) {
+        window.location.href = "/";
         return;
     }
 
-    const vendorName =
+    const vendorName = String(
         registeredVendor.businessName ||
         registeredVendor.vendorName ||
         registeredVendor.name ||
-        "Railway Kitchen";
+        ""
+    ).trim();
+
+    if (!vendorName) {
+        alert("Vendor profile is incomplete.");
+        window.location.href = "/";
+        return;
+    }
 
     $("vendorName").textContent = vendorName;
     $("welcomeVendor").textContent = vendorName;
@@ -78,7 +101,9 @@ document.addEventListener("DOMContentLoaded", function () {
     let menu = readArray(menuKey);
     let hygieneChecks = readArray(hygieneKey);
 
+    // ==========================================
     // DEFAULT MENU
+    // ==========================================
 
     if (
         menu.length === 0 &&
@@ -106,9 +131,12 @@ document.addEventListener("DOMContentLoaded", function () {
         saveArray(menuKey, menu);
     }
 
+    // ==========================================
     // DASHBOARD NAVIGATION
+    // ==========================================
 
     function showPage(pageId) {
+
         document.querySelectorAll(".vendor-page")
             .forEach(page => {
                 page.classList.toggle(
@@ -145,9 +173,12 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
 
+    // ==========================================
     // RENDER FOOD MENU
+    // ==========================================
 
     function renderMenu() {
+
         $("menuCount").textContent = menu.length;
 
         $("vendorMenuList").innerHTML = menu.length
@@ -190,17 +221,23 @@ document.addEventListener("DOMContentLoaded", function () {
             : '<p class="vendor-empty">No menu items yet.</p>';
     }
 
+    // ==========================================
     // GET VENDOR ORDERS
+    // ==========================================
 
     function getVendorOrders() {
+
         return orders.filter(
             order => order.vendor === vendorName
         );
     }
 
+    // ==========================================
     // RENDER ORDERS FROM DATABASE
+    // ==========================================
 
     function renderOrders() {
+
         const vendorOrders = getVendorOrders();
 
         const pending = vendorOrders.filter(order =>
@@ -288,9 +325,12 @@ document.addEventListener("DOMContentLoaded", function () {
             : '<p class="vendor-empty">No recent orders yet.</p>';
     }
 
+    // ==========================================
     // DAILY HYGIENE CHECKS
+    // ==========================================
 
     function renderHygiene() {
+
         $("checkCount").textContent = hygieneChecks.length;
 
         $("hygieneHistory").innerHTML = hygieneChecks.length
@@ -319,9 +359,12 @@ document.addEventListener("DOMContentLoaded", function () {
             : '<p class="vendor-empty">No hygiene checks recorded yet.</p>';
     }
 
+    // ==========================================
     // REVIEWS AND COMPLAINTS
+    // ==========================================
 
     function renderFeedback() {
+
         const reviews = readArray("railbiteReviews")
             .filter(item => item.vendor === vendorName);
 
@@ -332,6 +375,7 @@ document.addEventListener("DOMContentLoaded", function () {
         $("vendorReviews").innerHTML = reviews.length
             ? [...reviews].reverse().map(review => `
                 <div class="vendor-record">
+
                     <div>
                         <strong>
                             ${"★".repeat(
@@ -349,6 +393,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             ${escapeHTML(review.text)}
                         </small>
                     </div>
+
                 </div>
             `).join("")
             : '<p class="vendor-empty">No reviews yet.</p>';
@@ -378,11 +423,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 : '<p class="vendor-empty">No complaints yet.</p>';
     }
 
+    // ==========================================
     // ADD FOOD ITEM
+    // ==========================================
 
     $("addFoodForm").addEventListener(
         "submit",
         function (event) {
+
             event.preventDefault();
 
             const name = $("foodName").value.trim();
@@ -421,11 +469,14 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     );
 
+    // ==========================================
     // TOGGLE FOOD AVAILABILITY
+    // ==========================================
 
     $("vendorMenuList").addEventListener(
         "click",
         function (event) {
+
             const button = event.target.closest("[data-toggle]");
 
             if (!button) return;
@@ -443,11 +494,14 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     );
 
+    // ==========================================
     // UPDATE ORDER STATUS IN SQLITE
+    // ==========================================
 
     $("vendorOrdersList").addEventListener(
         "click",
         async function (event) {
+
             const button = event.target.closest(
                 "[data-save-status]"
             );
@@ -471,9 +525,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (!order) return;
 
+            const allowedStatuses = [
+                "Placed (demo)",
+                "Preparing",
+                "Ready",
+                "Completed",
+                "Cancelled"
+            ];
+
+            if (!allowedStatuses.includes(selector.value)) {
+                alert("Invalid order status.");
+                return;
+            }
+
             button.disabled = true;
 
             try {
+
                 await API.updateOrder(
                     order.id,
                     selector.value,
@@ -485,19 +553,24 @@ document.addEventListener("DOMContentLoaded", function () {
                 alert("Order status updated in SQLite!");
 
             } catch (error) {
+
                 alert(error.message);
 
             } finally {
+
                 button.disabled = false;
             }
         }
     );
 
+    // ==========================================
     // SAVE DAILY HYGIENE CHECKLIST
+    // ==========================================
 
     $("hygieneForm").addEventListener(
         "submit",
         function (event) {
+
             event.preventDefault();
 
             const checked = [
@@ -523,13 +596,23 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     );
 
+    // ==========================================
     // LOAD DATABASE RECORDS
+    // ==========================================
 
     async function refreshDatabase() {
+
         const results = await Promise.all([
             API.getOrders(),
             API.getComplaints()
         ]);
+
+        if (
+            !Array.isArray(results[0]) ||
+            !Array.isArray(results[1])
+        ) {
+            throw new Error("Invalid database response.");
+        }
 
         orders = results[0];
         complaints = results[1];
@@ -539,7 +622,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function loadDatabase() {
+
         refreshDatabase().catch(error => {
+
             console.error(error);
 
             alert(
@@ -549,26 +634,41 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // LOGOUT
+    // ==========================================
+    // SECURE LOCAL LOGOUT
+    // ==========================================
 
-    $("logoutBtn").addEventListener("click", function () {
-        localStorage.removeItem("wayfoodVendor");
-        localStorage.removeItem("wayfoodPassenger");
-        localStorage.removeItem("rb_session_v2");
+    $("logoutBtn").addEventListener(
+        "click",
+        function () {
 
-        window.location.href = "login.html";
-    });
+            sessionStorage.removeItem("railbite_token");
 
+            localStorage.removeItem("wayfoodVendor");
+            localStorage.removeItem("wayfoodPassenger");
+            localStorage.removeItem("rb_session_v2");
+
+            window.location.replace("/");
+        }
+    );
+
+    // ==========================================
     // REFRESH WHEN RETURNING TO DASHBOARD
+    // ==========================================
 
     window.addEventListener("focus", loadDatabase);
 
+    // ==========================================
     // INITIALIZE DASHBOARD
+    // ==========================================
 
     renderMenu();
     renderOrders();
     renderHygiene();
     renderFeedback();
+
     loadDatabase();
+
+    console.log("RailBite Vendor Dashboard initialized.");
 
 });

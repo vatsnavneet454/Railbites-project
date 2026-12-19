@@ -43,7 +43,27 @@ const allowedRoles = [
     "passenger",
     "vendor", "expert"
 ];
+function verifyInvitation(provided, expected) {
 
+    if (!provided || !expected) {
+        return false;
+    }
+
+    const suppliedHash = crypto
+        .createHash("sha256")
+        .update(provided)
+        .digest();
+
+    const expectedHash = crypto
+        .createHash("sha256")
+        .update(expected)
+        .digest();
+
+    return crypto.timingSafeEqual(
+        suppliedHash,
+        expectedHash
+    );
+}
 // ==========================================
 // PASSWORD SECURITY
 // ==========================================
@@ -158,6 +178,61 @@ console.log("REGISTRATION CHECK:", {
                 message: "Please enter valid registration details."
             });
         }
+        const invitationCode = String(
+    body.invitationCode || ""
+).trim();
+
+let verifiedBusinessName = "";
+
+if (role === "vendor") {
+
+    if (!verifyInvitation(
+        invitationCode,
+        process.env.VENDOR_INVITE_CODE
+    )) {
+        return res.status(403).json({
+            success: false,
+            message: "Invalid vendor invitation code."
+        });
+    }
+
+    verifiedBusinessName = String(
+        process.env.VENDOR_BUSINESS_NAME || ""
+    ).trim();
+
+    if (!verifiedBusinessName) {
+        return res.status(503).json({
+            success: false,
+            message: "Vendor registration is unavailable."
+        });
+    }
+
+    const existingVendor = db.prepare(`
+        SELECT id FROM users
+        WHERE role = 'vendor'
+        AND LOWER(TRIM(businessName)) = LOWER(?)
+    `).get(verifiedBusinessName);
+
+    if (existingVendor) {
+        return res.status(409).json({
+            success: false,
+            message: "This vendor is already registered."
+        });
+    }
+}
+
+if (role === "expert") {
+
+    if (!verifyInvitation(
+        invitationCode,
+        process.env.EXPERT_INVITE_CODE
+    )) {
+        return res.status(403).json({
+            success: false,
+            message: "Invalid expert invitation code."
+        });
+    }
+}
 
         const existingUser = db.prepare(`
             SELECT id FROM users WHERE email = ?
@@ -182,9 +257,9 @@ console.log("REGISTRATION CHECK:", {
     phone,
     securePassword,
     role,
-    role === "vendor"
-        ? businessName || name
-        : ""
+   role === "vendor"
+    ? verifiedBusinessName
+    : ""
 );
 
         const user = db.prepare(`
