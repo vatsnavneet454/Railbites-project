@@ -227,20 +227,8 @@ if (registerForm) {
             formData.get("confirmPassword") || ""
         );
 
-        const invitationCode = String(
-    formData.get("invitationCode") || ""
-).trim();
+    
 
-if (
-    (role === "vendor" || role === "expert") &&
-    !invitationCode
-) {
-    showMessage(
-        registerForm,
-        "A valid invitation code is required."
-    );
-    return;
-}
 
         if (name.length < 2) {
             showMessage(registerForm, "Please enter your full name.");
@@ -281,15 +269,13 @@ if (
 
         try {
 
-            const result = await apiRequest("/register", {
+          const result = await apiRequest("/register", {
     name,
     email,
     phone,
     role,
-    password,
-    businessName,
-    invitationCode
-}); 
+    password
+});
 
             loginAndRedirect(
                 result.user,
@@ -311,37 +297,4 @@ if (
     });
 }
 // Show invitation code only for Vendor and Expert
-
-function updateInvitationField() {
-    const role = document.getElementById("registerRole");
-    const label = document.getElementById("invitationLabel");
-    const input = document.getElementById("invitationCode");
-
-    if (!role || !label || !input) return;
-
-    const needsInvitation =
-        role.value === "vendor" ||
-        role.value === "expert";
-
-    label.style.display = needsInvitation ? "" : "none";
-    input.style.display = needsInvitation ? "" : "none";
-
-    input.required = needsInvitation;
-    input.disabled = !needsInvitation;
-
-    if (!needsInvitation) {
-        input.value = "";
-    }
-}
-
-document.getElementById("registerRole")
-    ?.addEventListener("change", updateInvitationField);
-
-document.addEventListener("click", function () {
-    setTimeout(updateInvitationField, 0);
-});
-
-window.addEventListener("pageshow", updateInvitationField);
-
-updateInvitationField();
 console.log("RailBite authentication loaded successfully.");

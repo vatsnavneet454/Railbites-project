@@ -1,3 +1,6 @@
+
+"use strict";
+
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
@@ -25,6 +28,10 @@ app.use(cors({
 
 app.use(express.json({ limit: "100kb" }));
 
+// ==========================================
+// RATE LIMITING
+// ==========================================
+
 const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 30,
@@ -38,32 +45,15 @@ const authLimiter = rateLimit({
 
 app.use("/api/login", authLimiter);
 app.use("/api/register", authLimiter);
+
 app.use("/api", require("./routes"));
+
 const allowedRoles = [
     "passenger",
-    "vendor", "expert"
+    "vendor",
+    "expert"
 ];
-function verifyInvitation(provided, expected) {
 
-    if (!provided || !expected) {
-        return false;
-    }
-
-    const suppliedHash = crypto
-        .createHash("sha256")
-        .update(provided)
-        .digest();
-
-    const expectedHash = crypto
-        .createHash("sha256")
-        .update(expected)
-        .digest();
-
-    return crypto.timingSafeEqual(
-        suppliedHash,
-        expectedHash
-    );
-}
 // ==========================================
 // PASSWORD SECURITY
 // ==========================================
@@ -87,7 +77,9 @@ function verifyPassword(password, storedPassword) {
 
     const [salt, hash] = storedPassword.split(":");
 
-    if (!salt || !hash) return false;
+    if (!salt || !hash) {
+        return false;
+    }
 
     const suppliedHash = crypto.scryptSync(
         password,
@@ -152,19 +144,12 @@ app.post("/api/register", (req, res) => {
             .trim()
             .toLowerCase();
 
-       const businessName = String(
-    body.businessName || ""
-).trim();
+        const businessName = String(
+            body.businessName || ""
+        ).trim();
 
-console.log("REGISTRATION CHECK:", {
-    role: role,
-    allowedRoles: allowedRoles,
-    nameValid: name.length >= 2,
-    emailValid: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
-    phoneValid: /^[0-9+ -]{8,15}$/.test(phone),
-    passwordValid: password.length >= 6 && password.length <= 128,
-    roleValid: allowedRoles.includes(role)
-});
+        // Validate registration details
+
         if (
             name.length < 2 ||
             !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
@@ -178,61 +163,8 @@ console.log("REGISTRATION CHECK:", {
                 message: "Please enter valid registration details."
             });
         }
-        const invitationCode = String(
-    body.invitationCode || ""
-).trim();
 
-let verifiedBusinessName = "";
-
-if (role === "vendor") {
-
-    if (!verifyInvitation(
-        invitationCode,
-        process.env.VENDOR_INVITE_CODE
-    )) {
-        return res.status(403).json({
-            success: false,
-            message: "Invalid vendor invitation code."
-        });
-    }
-
-    verifiedBusinessName = String(
-        process.env.VENDOR_BUSINESS_NAME || ""
-    ).trim();
-
-    if (!verifiedBusinessName) {
-        return res.status(503).json({
-            success: false,
-            message: "Vendor registration is unavailable."
-        });
-    }
-
-    const existingVendor = db.prepare(`
-        SELECT id FROM users
-        WHERE role = 'vendor'
-        AND LOWER(TRIM(businessName)) = LOWER(?)
-    `).get(verifiedBusinessName);
-
-    if (existingVendor) {
-        return res.status(409).json({
-            success: false,
-            message: "This vendor is already registered."
-        });
-    }
-}
-
-if (role === "expert") {
-
-    if (!verifyInvitation(
-        invitationCode,
-        process.env.EXPERT_INVITE_CODE
-    )) {
-        return res.status(403).json({
-            success: false,
-            message: "Invalid expert invitation code."
-        });
-    }
-}
+        // Check existing email
 
         const existingUser = db.prepare(`
             SELECT id FROM users WHERE email = ?
@@ -245,22 +177,50 @@ if (role === "expert") {
             });
         }
 
+        // Set vendor business name
+
+        const finalBusinessName =
+            role === "vendor"
+                ? (businessName || name)
+                : "";
+
+        // Prevent duplicate vendor business names
+
+        if (role === "vendor") {
+            const existingVendor = db.prepare(`
+                SELECT id FROM users
+                WHERE role = 'vendor'
+                AND LOWER(TRIM(businessName)) = LOWER(?)
+            `).get(finalBusinessName);
+
+            if (existingVendor) {
+                return res.status(409).json({
+                    success: false,
+                    message: "This vendor name is already registered."
+                });
+            }
+        }
+
+        // Hash password before saving
+
         const securePassword = hashPassword(password);
+
+        // Save new user
 
         const result = db.prepare(`
             INSERT INTO users
             (name, email, phone, password, role, businessName)
             VALUES (?, ?, ?, ?, ?, ?)
         `).run(
-    name,
-    email,
-    phone,
-    securePassword,
-    role,
-   role === "vendor"
-    ? verifiedBusinessName
-    : ""
-);
+            name,
+            email,
+            phone,
+            securePassword,
+            role,
+            finalBusinessName
+        );
+
+        // Retrieve newly registered user
 
         const user = db.prepare(`
             SELECT id, name, email, phone, role, businessName
@@ -271,11 +231,11 @@ if (role === "expert") {
         console.log("New account registered:", role);
 
         res.status(201).json({
-    success: true,
-    message: "Registration successful!",
-    token: createToken(user),
-    user: user
-});
+            success: true,
+            message: "Registration successful!",
+            token: createToken(user),
+            user: user
+        });
 
     } catch (error) {
         console.error("Registration error:", error);
@@ -375,6 +335,8 @@ app.get("/api/stats", (req, res) => {
         });
 
     } catch (error) {
+        console.error("Statistics error:", error);
+
         res.status(500).json({
             success: false,
             message: "Unable to retrieve statistics."
@@ -408,5 +370,6 @@ app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port: ${PORT}`);
     console.log("Database: SQLite");
     console.log("Authentication API: Ready");
+    console.log("Registration: Open");
     console.log("-----------------------------------");
 });
