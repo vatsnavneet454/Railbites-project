@@ -1,12 +1,11 @@
 "use strict";
 
 // RAILBITE BACKEND AUTHENTICATION
-
 const API_URL = ["localhost", "127.0.0.1"].includes(
     window.location.hostname
 )
     ? "http://127.0.0.1:3000/api"
-    : "/api";
+    : "https://railbites-project-production.up.railway.app/api";
 
 const dashboardRoutes = {
     passenger: "passenger-dashboard.html",
