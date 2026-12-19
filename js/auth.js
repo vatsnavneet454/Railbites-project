@@ -289,7 +289,7 @@ if (
     password,
     businessName,
     invitationCode
-});
+}); 
 
             loginAndRedirect(
                 result.user,
@@ -310,5 +310,38 @@ if (
         }
     });
 }
+// Show invitation code only for Vendor and Expert
 
+function updateInvitationField() {
+    const role = document.getElementById("registerRole");
+    const label = document.getElementById("invitationLabel");
+    const input = document.getElementById("invitationCode");
+
+    if (!role || !label || !input) return;
+
+    const needsInvitation =
+        role.value === "vendor" ||
+        role.value === "expert";
+
+    label.style.display = needsInvitation ? "" : "none";
+    input.style.display = needsInvitation ? "" : "none";
+
+    input.required = needsInvitation;
+    input.disabled = !needsInvitation;
+
+    if (!needsInvitation) {
+        input.value = "";
+    }
+}
+
+document.getElementById("registerRole")
+    ?.addEventListener("change", updateInvitationField);
+
+document.addEventListener("click", function () {
+    setTimeout(updateInvitationField, 0);
+});
+
+window.addEventListener("pageshow", updateInvitationField);
+
+updateInvitationField();
 console.log("RailBite authentication loaded successfully.");

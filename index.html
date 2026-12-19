@@ -809,9 +809,35 @@
     <option value="expert">Quality expert</option>
 </select>
 
-<label for="invitationCode">
-    Invitation code (Vendor / Expert only)
+<!-- Invitation Code -->
+<label for="invitationCode" id="invitationLabel"
+       style="display: none;">
+    Invitation Code (Vendor / Expert Only)
 </label>
+
+<input
+    id="invitationCode"
+    name="invitationCode"
+    type="password"
+    maxlength="128"
+    placeholder="Enter your invitation code"
+    autocomplete="off"
+    style="display: none;"
+>
+
+<!-- Password -->
+<label for="registerPassword">Password</label>
+
+<input
+    id="registerPassword"
+    name="password"
+    type="password"
+    placeholder="Create your password"
+    minlength="6"
+    maxlength="128"
+    autocomplete="new-password"
+    required
+>
 
 <input
     id="invitationCode"
