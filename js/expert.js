@@ -1,15 +1,10 @@
 
 "use strict";
 
-// =====================================
-// RAILBITE QUALITY EXPERT DASHBOARD
-// Browser-storage demonstration
-// =====================================
-
 document.addEventListener("DOMContentLoaded", function () {
 
-    const INSPECTION_KEY = "railbiteInspections";
-    const COMPLAINT_KEY = "railbiteComplaints";
+    const API = window.RailBiteAPI;
+    const $ = id => document.getElementById(id);
 
     const DEMO_VENDORS = [
         "Railway Kitchen",
@@ -17,170 +12,109 @@ document.addEventListener("DOMContentLoaded", function () {
         "Station Snacks"
     ];
 
+    let inspections = [];
+    let complaints = [];
+    let registeredVendors = [];
+
     // =====================================
-    // STORAGE HELPERS
+    // HELPER FUNCTIONS
     // =====================================
-
-    function readArray(key) {
-        try {
-            const data = JSON.parse(
-                localStorage.getItem(key) || "[]"
-            );
-
-            return Array.isArray(data) ? data : [];
-        } catch (error) {
-            console.warn("Unable to read:", key, error);
-            return [];
-        }
-    }
-
-    function saveArray(key, value) {
-        try {
-            localStorage.setItem(key, JSON.stringify(value));
-            return true;
-        } catch (error) {
-            console.error("Storage error:", error);
-            alert("Unable to save data. Check browser storage.");
-            return false;
-        }
-    }
 
     function escapeHTML(value) {
         return String(value ?? "").replace(
             /[&<>"']/g,
-            function (char) {
-                return {
-                    "&": "&amp;",
-                    "<": "&lt;",
-                    ">": "&gt;",
-                    '"': "&quot;",
-                    "'": "&#39;"
-                }[char];
-            }
+            char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[char])
         );
     }
 
     function setText(id, value) {
-        const element = document.getElementById(id);
+        const element = $(id);
 
         if (element) {
             element.textContent = value;
         }
     }
 
-    let inspections = readArray(INSPECTION_KEY);
-
     // =====================================
     // EXPERT PROFILE
     // =====================================
 
     function loadExpertProfile() {
+        let session = null;
+
         try {
-            if (
-                typeof RB !== "undefined" &&
-                RB &&
-                RB.K &&
-                typeof RB.get === "function"
-            ) {
-                const session = RB.get(RB.K.session, null);
-
-                if (session && session.role === "expert") {
-                    const name = String(
-                        session.name || "Quality Expert"
-                    ).trim();
-
-                    setText("expertName", name);
-                    setText(
-                        "expertAvatar",
-                        name.charAt(0).toUpperCase()
-                    );
-                }
-            }
+            session = JSON.parse(
+                localStorage.getItem("rb_session_v2") ||
+                "null"
+            );
         } catch (error) {
-            console.warn("Profile load error:", error);
+            console.error(error);
         }
+
+        if (!session || session.role !== "expert") {
+            window.location.href = "login.html";
+            return false;
+        }
+
+        const name = session.name || "Quality Expert";
+
+        setText("expertName", name);
+
+        setText(
+            "expertAvatar",
+            name.charAt(0).toUpperCase()
+        );
+
+        return true;
     }
 
+    if (!loadExpertProfile()) return;
+
     // =====================================
-    // VENDOR LIST
+    // VENDOR LIST FROM DATABASE
     // =====================================
 
     function getVendorNames() {
         const names = new Set(DEMO_VENDORS);
 
-        inspections.forEach(function (item) {
+        registeredVendors.forEach(vendor => {
+            const name =
+                vendor.businessName ||
+                vendor.name;
+
+            if (name) {
+                names.add(name);
+            }
+        });
+
+        inspections.forEach(item => {
             if (item.vendor) {
                 names.add(item.vendor);
             }
         });
 
-        try {
-            if (
-                typeof RB !== "undefined" &&
-                RB &&
-                RB.K &&
-                typeof RB.get === "function"
-            ) {
-                const users = RB.get(RB.K.users, []);
-
-                if (Array.isArray(users)) {
-                    users.forEach(function (user) {
-                        if (user.role === "vendor") {
-                            const name =
-                                user.businessName ||
-                                user.vendorName ||
-                                user.name;
-
-                            if (name) {
-                                names.add(name);
-                            }
-                        }
-                    });
-                }
-            }
-        } catch (error) {
-            console.warn("Vendor storage error:", error);
-        }
-
-        try {
-            const savedVendor = JSON.parse(
-                localStorage.getItem("wayfoodVendor") || "null"
-            );
-
-            if (savedVendor) {
-                const name =
-                    savedVendor.businessName ||
-                    savedVendor.vendorName ||
-                    savedVendor.name;
-
-                if (name) {
-                    names.add(name);
-                }
-            }
-        } catch (error) {
-            console.warn("Demo vendor load error:", error);
-        }
-
         return [...names];
     }
 
     function renderVendorOptions() {
-        const select = document.getElementById(
-            "inspectionVendor"
-        );
+        const select = $("inspectionVendor");
 
         if (!select) return;
 
         const previousValue = select.value;
         const names = getVendorNames();
 
-        select.innerHTML = names.map(function (name) {
-            return `
-                <option value="${escapeHTML(name)}">
-                    ${escapeHTML(name)}
-                </option>
-            `;
-        }).join("");
+        select.innerHTML = names.map(name => `
+            <option value="${escapeHTML(name)}">
+                ${escapeHTML(name)}
+            </option>
+        `).join("");
 
         if (names.includes(previousValue)) {
             select.value = previousValue;
@@ -188,18 +122,21 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // =====================================
-    // NAVIGATION
+    // DASHBOARD NAVIGATION
     // =====================================
 
     function showPage(pageId) {
-        const target = document.getElementById(pageId);
+        const target = $(pageId);
 
-        if (!target || !target.classList.contains("expert-page")) {
+        if (
+            !target ||
+            !target.classList.contains("expert-page")
+        ) {
             return;
         }
 
         document.querySelectorAll(".expert-page")
-            .forEach(function (page) {
+            .forEach(page => {
                 page.classList.toggle(
                     "active",
                     page.id === pageId
@@ -207,7 +144,7 @@ document.addEventListener("DOMContentLoaded", function () {
             });
 
         document.querySelectorAll(".expert-nav-item")
-            .forEach(function (button) {
+            .forEach(button => {
                 button.classList.toggle(
                     "active",
                     button.dataset.page === pageId
@@ -237,21 +174,21 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     document.querySelectorAll("[data-page]")
-        .forEach(function (button) {
-            button.addEventListener("click", function () {
+        .forEach(button => {
+            button.addEventListener("click", () => {
                 showPage(button.dataset.page);
             });
         });
 
     document.querySelectorAll("[data-open]")
-        .forEach(function (button) {
-            button.addEventListener("click", function () {
+        .forEach(button => {
+            button.addEventListener("click", () => {
                 showPage(button.dataset.open);
             });
         });
 
     // =====================================
-    // LIVE SCORE
+    // LIVE HYGIENE SCORE
     // =====================================
 
     const checklist = document.querySelectorAll(
@@ -260,9 +197,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function calculateScore() {
         const checked = [...checklist].filter(
-            function (input) {
-                return input.checked;
-            }
+            input => input.checked
         );
 
         const score = checked.length * 20;
@@ -270,14 +205,12 @@ document.addEventListener("DOMContentLoaded", function () {
         setText("scorePreview", score + "%");
 
         return {
-            score: score,
-            checks: checked.map(function (input) {
-                return input.value;
-            })
+            score,
+            checks: checked.map(input => input.value)
         };
     }
 
-    checklist.forEach(function (input) {
+    checklist.forEach(input => {
         input.addEventListener(
             "change",
             calculateScore
@@ -291,7 +224,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function latestInspectionsByVendor() {
         const latest = new Map();
 
-        inspections.forEach(function (item) {
+        inspections.forEach(item => {
             const previous = latest.get(item.vendor);
 
             if (
@@ -306,49 +239,64 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // =====================================
-    // INSPECTION RECORD
+    // INSPECTION RECORD HTML
     // =====================================
 
     function inspectionRecord(item) {
         return `
             <div class="expert-record">
+
                 <div>
-                    <strong>${escapeHTML(item.vendor)}</strong>
+                    <strong>
+                        ${escapeHTML(item.vendor)}
+                    </strong>
 
                     <small>
                         ${escapeHTML(item.station)} ·
                         ${escapeHTML(item.date)}
                     </small>
 
-                    <small>${escapeHTML(item.notes)}</small>
+                    <small>
+                        ${escapeHTML(item.notes)}
+                    </small>
                 </div>
 
-                <span>${Number(item.score) || 0}%</span>
+                <span>
+                    ${Number(item.score) || 0}%
+                </span>
+
             </div>
         `;
     }
 
     // =====================================
-    // OVERVIEW
+    // OVERVIEW STATISTICS
     // =====================================
 
     function renderOverview() {
         const latest = latestInspectionsByVendor();
 
-        setText("inspectionCount", inspections.length);
-        setText("vendorCount", latest.length);
+        setText(
+            "inspectionCount",
+            inspections.length
+        );
+
+        setText(
+            "vendorCount",
+            latest.length
+        );
+
         setText(
             "complaintCount",
-            readArray(COMPLAINT_KEY).length
+            complaints.length
         );
 
         let average = "—";
 
         if (latest.length) {
             const total = latest.reduce(
-                function (sum, item) {
-                    return sum + (Number(item.score) || 0);
-                },
+                (sum, item) =>
+                    sum + (Number(item.score) || 0),
                 0
             );
 
@@ -359,9 +307,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         setText("averageScore", average);
 
-        const container = document.getElementById(
-            "recentInspections"
-        );
+        const container = $("recentInspections");
 
         if (!container) return;
 
@@ -375,96 +321,99 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // =====================================
-    // VENDOR RATINGS
+    // VENDOR HYGIENE RATINGS
     // =====================================
 
     function renderVendorRatings() {
-        const container = document.getElementById(
-            "vendorRatings"
-        );
+        const container = $("vendorRatings");
 
         if (!container) return;
 
         const latest = latestInspectionsByVendor();
 
         container.innerHTML = latest.length
-            ? latest.map(function (item) {
-                return `
-                    <article class="expert-vendor-card">
-                        <span class="expert-eyebrow">
-                            LATEST DEMO INSPECTION
-                        </span>
+            ? latest.map(item => `
+                <article class="expert-vendor-card">
 
-                        <h3>${escapeHTML(item.vendor)}</h3>
-                        <p>${escapeHTML(item.station)}</p>
+                    <span class="expert-eyebrow">
+                        LATEST DEMO INSPECTION
+                    </span>
 
-                        <strong>
-                            ${Number(item.score) || 0}%
-                        </strong>
+                    <h3>
+                        ${escapeHTML(item.vendor)}
+                    </h3>
 
-                        <small>${escapeHTML(item.date)}</small>
-                    </article>
-                `;
-            }).join("")
+                    <p>
+                        ${escapeHTML(item.station)}
+                    </p>
+
+                    <strong>
+                        ${Number(item.score) || 0}%
+                    </strong>
+
+                    <small>
+                        ${escapeHTML(item.date)}
+                    </small>
+
+                </article>
+            `).join("")
             : '<p class="expert-empty">No vendor ratings available yet. Complete an inspection first.</p>';
     }
 
     // =====================================
-    // COMPLAINTS
+    // PASSENGER COMPLAINTS FROM SQLITE
     // =====================================
 
     function renderComplaints() {
-        const container = document.getElementById(
-            "expertComplaints"
-        );
+        const container = $("expertComplaints");
 
         if (!container) return;
 
-        const complaints = readArray(COMPLAINT_KEY);
-
         container.innerHTML = complaints.length
-            ? [...complaints]
-                .reverse()
-                .map(function (item) {
-                    return `
-                        <div class="expert-record">
-                            <div>
-                                <strong>
-                                    ${escapeHTML(item.type || "Food complaint")}
-                                </strong>
+            ? [...complaints].reverse().map(item => `
+                <div class="expert-record">
 
-                                <small>
-                                    Vendor:
-                                    ${escapeHTML(item.vendor || "Not specified")}
-                                </small>
+                    <div>
+                        <strong>
+                            ${escapeHTML(
+                                item.type || "Food complaint"
+                            )}
+                        </strong>
 
-                                <small>
-                                    ${escapeHTML(
-                                        item.text ||
-                                        item.message ||
-                                        item.description ||
-                                        ""
-                                    )}
-                                </small>
-                            </div>
+                        <small>
+                            Vendor:
+                            ${escapeHTML(
+                                item.vendor || "Not specified"
+                            )}
+                        </small>
 
-                            <span>
-                                ${escapeHTML(item.status || "Pending")}
-                            </span>
-                        </div>
-                    `;
-                }).join("")
+                        <small>
+                            ${escapeHTML(
+                                item.text ||
+                                item.message ||
+                                item.description ||
+                                ""
+                            )}
+                        </small>
+                    </div>
+
+                    <span>
+                        ${escapeHTML(
+                            item.status || "Pending"
+                        )}
+                    </span>
+
+                </div>
+            `).join("")
             : '<p class="expert-empty">No complaints received yet.</p>';
     }
 
     // =====================================
-    // REPORTS
+    // INSPECTION REPORTS
     // =====================================
 
     function renderReports() {
-        const container = document.getElementById(
-            "inspectionReports"
-        );
+        const container = $("inspectionReports");
 
         if (!container) return;
 
@@ -477,8 +426,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function renderAll() {
-        inspections = readArray(INSPECTION_KEY);
-
         renderOverview();
         renderVendorRatings();
         renderComplaints();
@@ -486,62 +433,79 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // =====================================
-    // SAVE INSPECTION
+    // SAVE INSPECTION TO SQLITE
     // =====================================
 
-    const inspectionForm = document.getElementById(
-        "inspectionForm"
-    );
+    const inspectionForm = $("inspectionForm");
 
     if (inspectionForm) {
         inspectionForm.addEventListener(
             "submit",
-            function (event) {
+            async function (event) {
                 event.preventDefault();
 
-                const vendor = document.getElementById(
-                    "inspectionVendor"
-                ).value;
+                const vendor =
+                    $("inspectionVendor").value;
 
-                const station = document.getElementById(
-                    "inspectionStation"
-                ).value.trim();
+                const station =
+                    $("inspectionStation").value.trim();
 
-                const notes = document.getElementById(
-                    "inspectionNotes"
-                ).value.trim();
+                const notes =
+                    $("inspectionNotes").value.trim();
 
                 if (!vendor || !station || !notes) {
-                    alert("Please complete all inspection details.");
+                    alert(
+                        "Please complete all inspection details."
+                    );
                     return;
                 }
 
                 const result = calculateScore();
 
                 const newInspection = {
-                    id: Date.now(),
-                    vendor: vendor,
-                    station: station,
+                    vendor,
+                    station,
                     score: result.score,
                     checks: result.checks,
-                    notes: notes,
-                    date: new Date().toLocaleString("en-IN")
+                    notes
                 };
 
-                inspections = readArray(INSPECTION_KEY);
-                inspections.push(newInspection);
+                const button = inspectionForm.querySelector(
+                    '[type="submit"]'
+                );
 
-                if (!saveArray(INSPECTION_KEY, inspections)) {
-                    return;
+                if (button) {
+                    button.disabled = true;
                 }
 
-                inspectionForm.reset();
-                calculateScore();
-                renderAll();
+                try {
+                    await API.saveInspection(newInspection);
 
-                alert("Inspection saved successfully!");
+                    inspectionForm.reset();
 
-                showPage("reports");
+                    calculateScore();
+
+                    await refreshDatabase();
+
+                    alert(
+                        "Inspection saved successfully in SQLite!"
+                    );
+
+                    showPage("reports");
+
+                } catch (error) {
+                    console.error(error);
+
+                    alert(
+                        "Unable to save inspection: " +
+                        error.message
+                    );
+
+                } finally {
+                    if (button) {
+                        button.disabled = false;
+                    }
+                }
             }
         );
     }
@@ -560,98 +524,128 @@ document.addEventListener("DOMContentLoaded", function () {
         return '"' + text.replace(/"/g, '""') + '"';
     }
 
-    const exportButton = document.getElementById(
-        "exportBtn"
-    );
+    const exportButton = $("exportBtn");
 
     if (exportButton) {
         exportButton.addEventListener(
             "click",
-            function () {
-                inspections = readArray(INSPECTION_KEY);
+            async function () {
+                try {
+                    inspections = await API.getInspections();
 
-                if (!inspections.length) {
-                    alert("No inspection records to export.");
-                    return;
-                }
+                    if (!inspections.length) {
+                        alert(
+                            "No inspection records to export."
+                        );
+                        return;
+                    }
 
-                const rows = [
-                    [
-                        "Vendor",
-                        "Station",
-                        "Score",
-                        "Completed Checks",
-                        "Observations",
-                        "Date"
-                    ],
-                    ...inspections.map(function (item) {
-                        return [
+                    const rows = [
+                        [
+                            "Vendor",
+                            "Station",
+                            "Score",
+                            "Completed Checks",
+                            "Observations",
+                            "Date"
+                        ],
+
+                        ...inspections.map(item => [
                             item.vendor,
                             item.station,
                             item.score,
+
                             Array.isArray(item.checks)
                                 ? item.checks.join("; ")
                                 : "",
+
                             item.notes,
                             item.date
-                        ];
-                    })
-                ];
+                        ])
+                    ];
 
-                const csv = rows
-                    .map(function (row) {
-                        return row.map(csvCell).join(",");
-                    })
-                    .join("\r\n");
+                    const csv = rows.map(
+                        row => row.map(csvCell).join(",")
+                    ).join("\r\n");
 
-                const blob = new Blob(
-                    ["\uFEFF" + csv],
-                    {
-                        type: "text/csv;charset=utf-8;"
-                    }
-                );
+                    const blob = new Blob(
+                        ["\uFEFF" + csv],
+                        {
+                            type: "text/csv;charset=utf-8;"
+                        }
+                    );
 
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement("a");
+                    const url = URL.createObjectURL(blob);
 
-                link.href = url;
-                link.download = "railbite-inspection-report.csv";
+                    const link = document.createElement("a");
 
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
+                    link.href = url;
 
-                setTimeout(function () {
-                    URL.revokeObjectURL(url);
-                }, 1000);
+                    link.download =
+                        "railbite-inspection-report.csv";
+
+                    document.body.appendChild(link);
+
+                    link.click();
+                    link.remove();
+
+                    setTimeout(() => {
+                        URL.revokeObjectURL(url);
+                    }, 1000);
+
+                } catch (error) {
+                    alert(
+                        "Unable to export report: " +
+                        error.message
+                    );
+                }
             }
         );
+    }
+
+    // =====================================
+    // LOAD RECORDS FROM BACKEND
+    // =====================================
+
+    async function refreshDatabase() {
+        const results = await Promise.all([
+            API.getInspections(),
+            API.getComplaints(),
+            API.getVendors()
+        ]);
+
+        inspections = results[0];
+        complaints = results[1];
+        registeredVendors = results[2];
+
+        renderAll();
+        renderVendorOptions();
+    }
+
+    function loadDatabase() {
+        refreshDatabase().catch(error => {
+            console.error(error);
+
+            alert(
+                "Unable to load database records: " +
+                error.message
+            );
+        });
     }
 
     // =====================================
     // LOGOUT
     // =====================================
 
-    const logoutButton = document.getElementById(
-        "logoutBtn"
-    );
+    const logoutButton = $("logoutBtn");
 
     if (logoutButton) {
         logoutButton.addEventListener(
             "click",
             function () {
-                try {
-                    if (
-                        typeof RB !== "undefined" &&
-                        RB &&
-                        RB.K &&
-                        typeof RB.set === "function"
-                    ) {
-                        RB.set(RB.K.session, null);
-                    }
-                } catch (error) {
-                    console.error("Logout error:", error);
-                }
+                localStorage.removeItem("rb_session_v2");
+                localStorage.removeItem("wayfoodPassenger");
+                localStorage.removeItem("wayfoodVendor");
 
                 window.location.href = "login.html";
             }
@@ -662,18 +656,15 @@ document.addEventListener("DOMContentLoaded", function () {
     // REFRESH DATA
     // =====================================
 
-    window.addEventListener("focus", function () {
-        renderVendorOptions();
-        renderAll();
-    });
+    window.addEventListener("focus", loadDatabase);
 
     // =====================================
-    // INITIALIZE
+    // INITIALIZE DASHBOARD
     // =====================================
 
-    loadExpertProfile();
     renderVendorOptions();
     calculateScore();
     renderAll();
+    loadDatabase();
 
 });

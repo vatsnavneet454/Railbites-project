@@ -1,5 +1,8 @@
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const API = window.RailBiteAPI;
+    const $ = id => document.getElementById(id);
 
     const foods = [
         {
@@ -40,52 +43,51 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     ];
 
-    function loadData(key) {
+    function readStorage(key, fallback) {
         try {
-            const data = JSON.parse(localStorage.getItem(key));
-            return Array.isArray(data) ? data : [];
+            return JSON.parse(localStorage.getItem(key)) ?? fallback;
         } catch {
-            return [];
+            return fallback;
         }
     }
 
-    function saveData(key, data) {
-        localStorage.setItem(key, JSON.stringify(data));
-    }
-
     function escapeHTML(value) {
-        return String(value).replace(/[&<>"']/g, function (character) {
-            const map = {
+        return String(value ?? "").replace(
+            /[&<>"']/g,
+            char => ({
                 "&": "&amp;",
                 "<": "&lt;",
                 ">": "&gt;",
                 '"': "&quot;",
                 "'": "&#39;"
-            };
-            return map[character];
-        });
+            })[char]
+        );
     }
 
-    const passenger = JSON.parse(
-        localStorage.getItem("wayfoodPassenger") || "null"
-    );
+    const passenger = readStorage("wayfoodPassenger", null);
 
-    const passengerName = passenger?.name || "Traveller";
+    if (!passenger || !passenger.email) {
+        window.location.href = "login.html";
+        return;
+    }
 
-    document.getElementById("welcomeName").textContent =
-        passengerName.split(" ")[0];
+    const passengerName = passenger.name || "Traveller";
+    const passengerEmail = passenger.email;
 
-    document.getElementById("sidebarName").textContent = passengerName;
-
-    document.getElementById("topAvatar").textContent =
-        passengerName.charAt(0).toUpperCase();
+    $("welcomeName").textContent = passengerName.split(" ")[0];
+    $("sidebarName").textContent = passengerName;
+    $("topAvatar").textContent = passengerName.charAt(0).toUpperCase();
 
     document.querySelector(".profile-icon").textContent =
         passengerName.charAt(0).toUpperCase();
 
-    let orders = loadData("railbiteOrders");
-    let reviews = loadData("railbiteReviews");
-    let complaints = loadData("railbiteComplaints");
+    let orders = [];
+    let complaints = [];
+
+    const reviewKey = "railbiteReviews";
+    let reviews = readStorage(reviewKey, []);
+
+    if (!Array.isArray(reviews)) reviews = [];
 
     function showPage(pageId) {
         document.querySelectorAll(".dashboard-page").forEach(page => {
@@ -103,14 +105,14 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     document.querySelectorAll("[data-page]").forEach(button => {
-        button.addEventListener("click", function () {
-            showPage(this.dataset.page);
+        button.addEventListener("click", () => {
+            showPage(button.dataset.page);
         });
     });
 
     document.querySelectorAll("[data-open]").forEach(button => {
-        button.addEventListener("click", function () {
-            showPage(this.dataset.open);
+        button.addEventListener("click", () => {
+            showPage(button.dataset.open);
         });
     });
 
@@ -118,11 +120,16 @@ document.addEventListener("DOMContentLoaded", function () {
         return `
             <article class="food-card">
                 <img src="${food.image}" alt="${escapeHTML(food.name)}">
+
                 <div class="food-card-content">
                     <div class="food-card-top">
-                        <span class="food-category">${food.category}</span>
+                        <span class="food-category">
+                            ${escapeHTML(food.category)}
+                        </span>
+
                         <span class="hygiene-label">
-                            Demo hygiene ${food.hygiene}%
+                            ${food.inspected ? "Inspection" : "Demo hygiene"}
+                            ${food.hygiene}%
                         </span>
                     </div>
 
@@ -131,7 +138,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     <div class="food-card-bottom">
                         <strong>₹${food.price}</strong>
-                        <button class="order-button" data-order="${food.id}">
+
+                        <button class="order-button"
+                            data-order="${food.id}">
                             Order now →
                         </button>
                     </div>
@@ -141,214 +150,334 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function renderFoods() {
-        document.getElementById("featuredFood").innerHTML =
+        $("featuredFood").innerHTML =
             foods.slice(0, 3).map(foodCard).join("");
 
-        const search = document.getElementById("foodSearch")
-            .value.toLowerCase().trim();
-
-        const category = document.getElementById("foodCategory").value;
+        const search = $("foodSearch").value.toLowerCase().trim();
+        const category = $("foodCategory").value;
 
         const filtered = foods.filter(food => {
-            const matchesSearch =
+            return (
                 food.name.toLowerCase().includes(search) ||
-                food.vendor.toLowerCase().includes(search);
-
-            const matchesCategory =
-                category === "all" || food.category === category;
-
-            return matchesSearch && matchesCategory;
+                food.vendor.toLowerCase().includes(search)
+            ) && (
+                category === "all" ||
+                food.category === category
+            );
         });
 
-        document.getElementById("allFood").innerHTML =
-            filtered.length
-                ? filtered.map(foodCard).join("")
-                : '<p class="empty-message">No meals found.</p>';
+        $("allFood").innerHTML = filtered.length
+            ? filtered.map(foodCard).join("")
+            : '<p class="empty-message">No meals found.</p>';
 
-        document.getElementById("totalMeals").textContent = foods.length;
+        $("totalMeals").textContent = foods.length;
     }
 
     function renderOrders() {
-        const markup = orders.length
+        $("ordersList").innerHTML = orders.length
             ? [...orders].reverse().map(order => `
                 <div class="record-item">
                     <div>
                         <strong>${escapeHTML(order.food)}</strong>
+
                         <small>
                             ${escapeHTML(order.vendor)} ·
                             ${escapeHTML(order.date)}
                         </small>
                     </div>
-                    <span>₹${order.price}<br>${escapeHTML(order.status)}</span>
+
+                    <span>
+                        ₹${Number(order.price) || 0}
+                        <br>
+                        ${escapeHTML(order.status)}
+                    </span>
                 </div>
             `).join("")
-            : '<p class="empty-message">You have not placed any orders yet.</p>';
+            : '<p class="empty-message">No orders yet.</p>';
 
-        document.getElementById("ordersList").innerHTML = markup;
-
-        document.getElementById("recentOrders").innerHTML =
-            orders.length
-                ? [...orders].reverse().slice(0, 3).map(order => `
-                    <div class="record-item">
-                        <div>
-                            <strong>${escapeHTML(order.food)}</strong>
-                            <small>${escapeHTML(order.date)}</small>
-                        </div>
-                        <span>${escapeHTML(order.status)}</span>
+        $("recentOrders").innerHTML = orders.length
+            ? [...orders].reverse().slice(0, 3).map(order => `
+                <div class="record-item">
+                    <div>
+                        <strong>${escapeHTML(order.food)}</strong>
+                        <small>${escapeHTML(order.date)}</small>
                     </div>
-                `).join("")
-                : '<p class="empty-message">No recent orders yet.</p>';
 
-        document.getElementById("totalOrders").textContent = orders.length;
+                    <span>${escapeHTML(order.status)}</span>
+                </div>
+            `).join("")
+            : '<p class="empty-message">No recent orders yet.</p>';
+
+        $("totalOrders").textContent = orders.length;
     }
 
     function renderReviews() {
-        document.getElementById("reviewsList").innerHTML =
-            reviews.length
-                ? [...reviews].reverse().map(review => `
-                    <div class="record-item">
-                        <div>
-                            <strong>${escapeHTML(review.vendor)}</strong>
-                            <small>${escapeHTML(review.text)}</small>
-                        </div>
-                        <span>${"★".repeat(review.rating)}</span>
-                    </div>
-                `).join("")
-                : '<p class="empty-message">No reviews submitted yet.</p>';
+        const myReviews = reviews.filter(
+            review => review.passenger === passengerEmail
+        );
 
-        document.getElementById("totalReviews").textContent = reviews.length;
+        $("reviewsList").innerHTML = myReviews.length
+            ? [...myReviews].reverse().map(review => `
+                <div class="record-item">
+                    <div>
+                        <strong>${escapeHTML(review.vendor)}</strong>
+                        <small>${escapeHTML(review.text)}</small>
+                    </div>
+
+                    <span>
+                        ${"★".repeat(
+                            Math.max(1, Math.min(5, Number(review.rating) || 1))
+                        )}
+                    </span>
+                </div>
+            `).join("")
+            : '<p class="empty-message">No reviews submitted yet.</p>';
+
+        $("totalReviews").textContent = myReviews.length;
     }
 
     function renderComplaints() {
-        document.getElementById("complaintsList").innerHTML =
-            complaints.length
-                ? [...complaints].reverse().map(complaint => `
-                    <div class="record-item">
-                        <div>
-                            <strong>${escapeHTML(complaint.type)}</strong>
-                            <small>
-                                ${escapeHTML(complaint.vendor)} ·
-                                ${escapeHTML(complaint.text)}
-                            </small>
-                        </div>
-                        <span>${escapeHTML(complaint.status)}</span>
-                    </div>
-                `).join("")
-                : '<p class="empty-message">No complaints submitted yet.</p>';
+        $("complaintsList").innerHTML = complaints.length
+            ? [...complaints].reverse().map(item => `
+                <div class="record-item">
+                    <div>
+                        <strong>${escapeHTML(item.type)}</strong>
 
-        document.getElementById("totalComplaints").textContent =
-            complaints.length;
+                        <small>
+                            ${escapeHTML(item.vendor)} ·
+                            ${escapeHTML(item.text)}
+                        </small>
+                    </div>
+
+                    <span>${escapeHTML(item.status)}</span>
+                </div>
+            `).join("")
+            : '<p class="empty-message">No complaints submitted yet.</p>';
+
+        $("totalComplaints").textContent = complaints.length;
     }
 
-    // Event delegation for food order buttons
-    document.addEventListener("click", function (event) {
+    // LOAD DATABASE RECORDS
+
+    async function refreshOrders() {
+        const data = await API.getOrders();
+
+        orders = data.filter(
+            order => order.passenger === passengerEmail
+        );
+
+        renderOrders();
+    }
+
+    async function refreshComplaints() {
+        const data = await API.getComplaints();
+
+        complaints = data.filter(
+            item => item.passenger === passengerEmail
+        );
+
+        renderComplaints();
+    }
+
+    async function refreshRatings() {
+        const ratings = await API.getRatings();
+
+        foods.forEach(food => {
+            const rating = ratings.find(
+                item => item.vendor === food.vendor
+            );
+
+            if (rating) {
+                food.hygiene = Number(rating.score);
+                food.inspected = true;
+            }
+        });
+
+        renderFoods();
+    }
+
+    // PLACE FOOD ORDER
+
+    document.addEventListener("click", async function (event) {
         const button = event.target.closest("[data-order]");
 
-        if (!button) return;
+        if (!button || button.disabled) return;
 
-        const food = foods.find(item =>
-            item.id === Number(button.dataset.order)
+        const food = foods.find(
+            item => item.id === Number(button.dataset.order)
         );
 
         if (!food) return;
 
-        const confirmed = confirm(
+        if (!confirm(
             `Place demo order for ${food.name} at ₹${food.price}?`
-        );
+        )) return;
 
-        if (!confirmed) return;
+        button.disabled = true;
 
-        orders.push({
-            id: Date.now(),
-            food: food.name,
-            vendor: food.vendor,
-            price: food.price,
-            status: "Placed (demo)",
+        try {
+            await API.placeOrder({
+                passenger: passengerEmail,
+                vendor: food.vendor,
+                food: food.name,
+                price: food.price
+            });
+
+            alert("Order saved successfully in SQLite!");
+
+            showPage("orders");
+
+            await refreshOrders();
+
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    // SUBMIT REVIEW
+
+    $("reviewForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const text = $("reviewText").value.trim();
+        const rating = Number($("reviewRating").value);
+
+        if (!text || rating < 1 || rating > 5) {
+            alert("Enter a valid review.");
+            return;
+        }
+
+        reviews.push({
+            passenger: passengerEmail,
+            vendor: $("reviewVendor").value,
+            rating,
+            text,
             date: new Date().toLocaleString("en-IN")
         });
 
-        saveData("railbiteOrders", orders);
-        renderOrders();
+        localStorage.setItem(
+            reviewKey,
+            JSON.stringify(reviews)
+        );
 
-        alert("Your demo order has been placed!");
-        showPage("orders");
+        renderReviews();
+        this.reset();
+
+        alert("Review submitted successfully!");
     });
 
-    // Review submission
-    document.getElementById("reviewForm").addEventListener(
+    // SUBMIT COMPLAINT TO DATABASE
+
+    $("complaintForm").addEventListener(
         "submit",
-        function (event) {
+        async function (event) {
             event.preventDefault();
 
-            reviews.push({
-                vendor: document.getElementById("reviewVendor").value,
-                rating: Number(
-                    document.getElementById("reviewRating").value
-                ),
-                text: document.getElementById("reviewText").value.trim(),
-                date: new Date().toLocaleString("en-IN")
-            });
+            const text = $("complaintText").value.trim();
 
-            saveData("railbiteReviews", reviews);
-            renderReviews();
-            this.reset();
+            if (!text) {
+                alert("Enter your complaint.");
+                return;
+            }
 
-            alert("Review submitted successfully!");
+            const button = this.querySelector('[type="submit"]');
+
+            if (button) button.disabled = true;
+
+            try {
+                await API.submitComplaint({
+                    passenger: passengerEmail,
+                    vendor: $("complaintVendor").value,
+                    type: $("complaintType").value,
+                    text
+                });
+
+                this.reset();
+
+                alert("Complaint saved in SQLite!");
+
+                await refreshComplaints();
+
+            } catch (error) {
+                alert(error.message);
+            } finally {
+                if (button) button.disabled = false;
+            }
         }
     );
 
-    // Complaint submission
-    document.getElementById("complaintForm").addEventListener(
-        "submit",
-        function (event) {
-            event.preventDefault();
+    // VENDOR OPTIONS
 
-            complaints.push({
-                vendor: document.getElementById("complaintVendor").value,
-                type: document.getElementById("complaintType").value,
-                text: document.getElementById("complaintText").value.trim(),
-                status: "Submitted (demo)",
-                date: new Date().toLocaleString("en-IN")
+    async function loadVendors() {
+        const names = new Set(
+            foods.map(food => food.vendor)
+        );
+
+        try {
+            const registeredVendors = await API.getVendors();
+
+            registeredVendors.forEach(vendor => {
+                names.add(vendor.businessName || vendor.name);
             });
 
-            saveData("railbiteComplaints", complaints);
-            renderComplaints();
-            this.reset();
-
-            alert("Complaint submitted successfully!");
+        } catch (error) {
+            console.error(error);
         }
-    );
 
-    // Vendor dropdown options
-    const vendors = [...new Set(foods.map(food => food.vendor))];
-
-    ["reviewVendor", "complaintVendor"].forEach(id => {
-        document.getElementById(id).innerHTML =
-            vendors.map(vendor => `
+        ["reviewVendor", "complaintVendor"].forEach(id => {
+            $(id).innerHTML = [...names].map(vendor => `
                 <option value="${escapeHTML(vendor)}">
                     ${escapeHTML(vendor)}
                 </option>
             `).join("");
+        });
+    }
+
+    $("foodSearch").addEventListener("input", renderFoods);
+
+    $("foodCategory").addEventListener("change", renderFoods);
+
+    // LOGOUT
+
+    $("logoutBtn").addEventListener("click", function () {
+        localStorage.removeItem("wayfoodPassenger");
+        localStorage.removeItem("wayfoodVendor");
+        localStorage.removeItem("rb_session_v2");
+
+        window.location.href = "login.html";
     });
 
-    document.getElementById("foodSearch").addEventListener(
-        "input", renderFoods
-    );
+    // REFRESH DATABASE DATA
 
-    document.getElementById("foodCategory").addEventListener(
-        "change", renderFoods
-    );
+    async function refreshAll() {
+        const results = await Promise.allSettled([
+            refreshOrders(),
+            refreshComplaints(),
+            refreshRatings()
+        ]);
 
-    document.getElementById("logoutBtn").addEventListener(
-        "click",
-        function () {
-            // Demo navigation only; real logout requires authentication.
-            window.location.href = "login.html";
+        results.forEach(result => {
+            if (result.status === "rejected") {
+                console.error(result.reason);
+            }
+        });
+
+        if (results.some(result => result.status === "rejected")) {
+            alert("Unable to load some database records. Check the backend server.");
         }
-    );
+    }
+
+    window.addEventListener("focus", refreshAll);
+
+    // INITIALIZE
 
     renderFoods();
     renderOrders();
     renderReviews();
     renderComplaints();
+
+    await loadVendors();
+    await refreshAll();
 });

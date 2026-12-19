@@ -1,8 +1,13 @@
 
 document.addEventListener("DOMContentLoaded", function () {
+    const API = window.RailBiteAPI;
+    const $ = id => document.getElementById(id);
 
     const DEFAULT_IMAGE =
         "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=700&q=85";
+
+    let orders = [];
+    let complaints = [];
 
     function readArray(key) {
         try {
@@ -38,7 +43,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // The vendor name must match the name used in passenger orders.
+    // VENDOR PROFILE
+
     let registeredVendor = null;
 
     try {
@@ -49,14 +55,20 @@ document.addEventListener("DOMContentLoaded", function () {
         registeredVendor = null;
     }
 
+    if (!registeredVendor?.email) {
+        window.location.href = "login.html";
+        return;
+    }
+
     const vendorName =
-        registeredVendor?.businessName ||
-        registeredVendor?.vendorName ||
-        registeredVendor?.name ||
+        registeredVendor.businessName ||
+        registeredVendor.vendorName ||
+        registeredVendor.name ||
         "Railway Kitchen";
 
-    document.getElementById("vendorName").textContent = vendorName;
-    document.getElementById("welcomeVendor").textContent = vendorName;
+    $("vendorName").textContent = vendorName;
+    $("welcomeVendor").textContent = vendorName;
+
     document.querySelector(".vendor-avatar").textContent =
         vendorName.charAt(0).toUpperCase();
 
@@ -66,8 +78,12 @@ document.addEventListener("DOMContentLoaded", function () {
     let menu = readArray(menuKey);
     let hygieneChecks = readArray(hygieneKey);
 
-    // Default demo menu for a new vendor
-    if (menu.length === 0 && localStorage.getItem(menuKey) === null) {
+    // DEFAULT MENU
+
+    if (
+        menu.length === 0 &&
+        localStorage.getItem(menuKey) === null
+    ) {
         menu = [
             {
                 id: 1,
@@ -86,102 +102,142 @@ document.addEventListener("DOMContentLoaded", function () {
                 available: true
             }
         ];
+
         saveArray(menuKey, menu);
     }
 
+    // DASHBOARD NAVIGATION
+
+    function showPage(pageId) {
+        document.querySelectorAll(".vendor-page")
+            .forEach(page => {
+                page.classList.toggle(
+                    "active",
+                    page.id === pageId
+                );
+            });
+
+        document.querySelectorAll(".vendor-nav-item")
+            .forEach(button => {
+                button.classList.toggle(
+                    "active",
+                    button.dataset.page === pageId
+                );
+            });
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+    document.querySelectorAll("[data-page]")
+        .forEach(button => {
+            button.addEventListener("click", () => {
+                showPage(button.dataset.page);
+            });
+        });
+
+    document.querySelectorAll("[data-open]")
+        .forEach(button => {
+            button.addEventListener("click", () => {
+                showPage(button.dataset.open);
+            });
+        });
+
+    // RENDER FOOD MENU
+
+    function renderMenu() {
+        $("menuCount").textContent = menu.length;
+
+        $("vendorMenuList").innerHTML = menu.length
+            ? menu.map(item => `
+                <article class="vendor-food-card">
+
+                    <img src="${safeImage(item.image)}"
+                         alt="${escapeHTML(item.name)}">
+
+                    <div class="vendor-food-info">
+
+                        <span class="vendor-eyebrow">
+                            ${escapeHTML(item.category)}
+                        </span>
+
+                        <h3>${escapeHTML(item.name)}</h3>
+
+                        <p>
+                            ${item.available
+                                ? "Available"
+                                : "Unavailable"}
+                        </p>
+
+                        <div class="vendor-food-actions">
+
+                            <strong>
+                                ₹${Number(item.price) || 0}
+                            </strong>
+
+                            <button data-toggle="${escapeHTML(item.id)}">
+                                ${item.available
+                                    ? "Mark unavailable"
+                                    : "Make available"}
+                            </button>
+
+                        </div>
+                    </div>
+                </article>
+            `).join("")
+            : '<p class="vendor-empty">No menu items yet.</p>';
+    }
+
+    // GET VENDOR ORDERS
+
     function getVendorOrders() {
-        return readArray("railbiteOrders").filter(order =>
-            order.vendor === vendorName
+        return orders.filter(
+            order => order.vendor === vendorName
         );
     }
 
-    function showPage(pageId) {
-        document.querySelectorAll(".vendor-page").forEach(page => {
-            page.classList.toggle("active", page.id === pageId);
-        });
-
-        document.querySelectorAll(".vendor-nav-item").forEach(button => {
-            button.classList.toggle(
-                "active",
-                button.dataset.page === pageId
-            );
-        });
-
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    document.querySelectorAll("[data-page]").forEach(button => {
-        button.addEventListener("click", () => {
-            showPage(button.dataset.page);
-        });
-    });
-
-    document.querySelectorAll("[data-open]").forEach(button => {
-        button.addEventListener("click", () => {
-            showPage(button.dataset.open);
-        });
-    });
-
-    function renderMenu() {
-        document.getElementById("menuCount").textContent = menu.length;
-
-        document.getElementById("vendorMenuList").innerHTML =
-            menu.length
-                ? menu.map(item => `
-                    <article class="vendor-food-card">
-                        <img src="${safeImage(item.image)}"
-                            alt="${escapeHTML(item.name)}">
-                        <div class="vendor-food-info">
-                            <span class="vendor-eyebrow">
-                                ${escapeHTML(item.category)}
-                            </span>
-                            <h3>${escapeHTML(item.name)}</h3>
-                            <p>
-                                ${item.available ? "Available" : "Unavailable"}
-                            </p>
-                            <div class="vendor-food-actions">
-                                <strong>₹${Number(item.price) || 0}</strong>
-                                <button data-toggle="${escapeHTML(item.id)}">
-                                    ${item.available ? "Mark unavailable" : "Make available"}
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                `).join("")
-                : '<p class="vendor-empty">No menu items yet.</p>';
-    }
+    // RENDER ORDERS FROM DATABASE
 
     function renderOrders() {
-        const orders = getVendorOrders();
+        const vendorOrders = getVendorOrders();
 
-        const pending = orders.filter(order =>
+        const pending = vendorOrders.filter(order =>
             order.status !== "Completed" &&
             order.status !== "Cancelled"
         );
 
-        const completed = orders.filter(order =>
+        const completed = vendorOrders.filter(order =>
             order.status === "Completed"
         );
 
-        document.getElementById("orderCount").textContent =
-            pending.length;
+        $("orderCount").textContent = pending.length;
+        $("completedCount").textContent = completed.length;
 
-        document.getElementById("completedCount").textContent =
-            completed.length;
-
-        const orderMarkup = orders.length
-            ? [...orders].reverse().map(order => `
+        $("vendorOrdersList").innerHTML = vendorOrders.length
+            ? [...vendorOrders].reverse().map(order => `
                 <div class="vendor-record">
+
                     <div>
-                        <strong>${escapeHTML(order.food)}</strong>
+                        <strong>
+                            ${escapeHTML(order.food)}
+                        </strong>
+
                         <small>
                             Order #${escapeHTML(order.id)} ·
                             ${escapeHTML(order.date)}
                         </small>
-                        <small>₹${Number(order.price) || 0}</small>
+
+                        <small>
+                            ₹${Number(order.price) || 0}
+                        </small>
                     </div>
+
                     <div class="vendor-order-actions">
+
                         <select data-status="${escapeHTML(order.id)}">
+
                             ${[
                                 "Placed (demo)",
                                 "Preparing",
@@ -190,113 +246,159 @@ document.addEventListener("DOMContentLoaded", function () {
                                 "Cancelled"
                             ].map(status => `
                                 <option value="${status}"
-                                    ${order.status === status ? "selected" : ""}>
+                                    ${order.status === status
+                                        ? "selected"
+                                        : ""}>
                                     ${status}
                                 </option>
                             `).join("")}
+
                         </select>
+
                         <button data-save-status="${escapeHTML(order.id)}">
                             Update
                         </button>
+
                     </div>
                 </div>
             `).join("")
             : '<p class="vendor-empty">No incoming orders yet.</p>';
 
-        document.getElementById("vendorOrdersList").innerHTML =
-            orderMarkup;
-
-        document.getElementById("recentVendorOrders").innerHTML =
-            orders.length
-                ? [...orders].reverse().slice(0, 3).map(order => `
+        $("recentVendorOrders").innerHTML = vendorOrders.length
+            ? [...vendorOrders].reverse().slice(0, 3)
+                .map(order => `
                     <div class="vendor-record">
+
                         <div>
-                            <strong>${escapeHTML(order.food)}</strong>
-                            <small>${escapeHTML(order.date)}</small>
+                            <strong>
+                                ${escapeHTML(order.food)}
+                            </strong>
+
+                            <small>
+                                ${escapeHTML(order.date)}
+                            </small>
                         </div>
-                        <span>${escapeHTML(order.status)}</span>
+
+                        <span>
+                            ${escapeHTML(order.status)}
+                        </span>
+
                     </div>
                 `).join("")
-                : '<p class="vendor-empty">No recent orders yet.</p>';
+            : '<p class="vendor-empty">No recent orders yet.</p>';
     }
+
+    // DAILY HYGIENE CHECKS
 
     function renderHygiene() {
-        document.getElementById("checkCount").textContent =
-            hygieneChecks.length;
+        $("checkCount").textContent = hygieneChecks.length;
 
-        document.getElementById("hygieneHistory").innerHTML =
-            hygieneChecks.length
-                ? [...hygieneChecks].reverse().map(check => `
-                    <div class="vendor-record">
-                        <div>
-                            <strong>${escapeHTML(check.date)}</strong>
-                            <small>
-                                ${check.completed} of 5 checks marked complete
-                            </small>
-                            <small>${escapeHTML(check.notes)}</small>
-                        </div>
-                        <span>Self-reported</span>
+        $("hygieneHistory").innerHTML = hygieneChecks.length
+            ? [...hygieneChecks].reverse().map(check => `
+                <div class="vendor-record">
+
+                    <div>
+                        <strong>
+                            ${escapeHTML(check.date)}
+                        </strong>
+
+                        <small>
+                            ${Number(check.completed) || 0}
+                            of 5 checks marked complete
+                        </small>
+
+                        <small>
+                            ${escapeHTML(check.notes)}
+                        </small>
                     </div>
-                `).join("")
-                : '<p class="vendor-empty">No hygiene checks recorded yet.</p>';
+
+                    <span>Self-reported</span>
+
+                </div>
+            `).join("")
+            : '<p class="vendor-empty">No hygiene checks recorded yet.</p>';
     }
 
+    // REVIEWS AND COMPLAINTS
+
     function renderFeedback() {
-        const reviews = readArray("railbiteReviews").filter(item =>
-            item.vendor === vendorName
+        const reviews = readArray("railbiteReviews")
+            .filter(item => item.vendor === vendorName);
+
+        const vendorComplaints = complaints.filter(
+            item => item.vendor === vendorName
         );
 
-        const complaints = readArray("railbiteComplaints").filter(item =>
-            item.vendor === vendorName
-        );
+        $("vendorReviews").innerHTML = reviews.length
+            ? [...reviews].reverse().map(review => `
+                <div class="vendor-record">
+                    <div>
+                        <strong>
+                            ${"★".repeat(
+                                Math.max(
+                                    1,
+                                    Math.min(
+                                        5,
+                                        Number(review.rating) || 1
+                                    )
+                                )
+                            )}
+                        </strong>
 
-        document.getElementById("vendorReviews").innerHTML =
-            reviews.length
-                ? [...reviews].reverse().map(review => `
-                    <div class="vendor-record">
-                        <div>
-                            <strong>${"★".repeat(
-                                Math.max(1, Math.min(5, Number(review.rating) || 1))
-                            )}</strong>
-                            <small>${escapeHTML(review.text)}</small>
-                        </div>
+                        <small>
+                            ${escapeHTML(review.text)}
+                        </small>
                     </div>
-                `).join("")
-                : '<p class="vendor-empty">No reviews yet.</p>';
+                </div>
+            `).join("")
+            : '<p class="vendor-empty">No reviews yet.</p>';
 
-        document.getElementById("vendorComplaints").innerHTML =
-            complaints.length
-                ? [...complaints].reverse().map(complaint => `
-                    <div class="vendor-record">
-                        <div>
-                            <strong>${escapeHTML(complaint.type)}</strong>
-                            <small>${escapeHTML(complaint.text)}</small>
+        $("vendorComplaints").innerHTML =
+            vendorComplaints.length
+                ? [...vendorComplaints].reverse()
+                    .map(complaint => `
+                        <div class="vendor-record">
+
+                            <div>
+                                <strong>
+                                    ${escapeHTML(complaint.type)}
+                                </strong>
+
+                                <small>
+                                    ${escapeHTML(complaint.text)}
+                                </small>
+                            </div>
+
+                            <span>
+                                ${escapeHTML(complaint.status)}
+                            </span>
+
                         </div>
-                        <span>${escapeHTML(complaint.status)}</span>
-                    </div>
-                `).join("")
+                    `).join("")
                 : '<p class="vendor-empty">No complaints yet.</p>';
     }
 
-    // Add food
-    document.getElementById("addFoodForm").addEventListener(
+    // ADD FOOD ITEM
+
+    $("addFoodForm").addEventListener(
         "submit",
         function (event) {
             event.preventDefault();
 
-            const name = document.getElementById("foodName")
-                .value.trim();
+            const name = $("foodName").value.trim();
+            const category = $("foodCategory").value;
+            const price = Number($("foodPrice").value);
 
-            const category = document.getElementById("foodCategory").value;
-            const price = Number(
-                document.getElementById("foodPrice").value
-            );
+            const image =
+                $("foodImage").value.trim() ||
+                DEFAULT_IMAGE;
 
-            const image = document.getElementById("foodImage")
-                .value.trim() || DEFAULT_IMAGE;
-
-            if (!name || !Number.isFinite(price) ||
-                price <= 0 || price > 10000) {
+            if (
+                !name ||
+                !Number.isFinite(price) ||
+                price <= 0 ||
+                price > 10000
+            ) {
                 alert("Enter a valid food name and price.");
                 return;
             }
@@ -312,17 +414,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
             saveArray(menuKey, menu);
             renderMenu();
+
             this.reset();
 
-            alert("Food item added to your demo menu!");
+            alert("Food item added successfully!");
         }
     );
 
-    // Toggle menu availability
-    document.getElementById("vendorMenuList").addEventListener(
+    // TOGGLE FOOD AVAILABILITY
+
+    $("vendorMenuList").addEventListener(
         "click",
         function (event) {
             const button = event.target.closest("[data-toggle]");
+
             if (!button) return;
 
             const item = menu.find(food =>
@@ -332,42 +437,65 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!item) return;
 
             item.available = !item.available;
+
             saveArray(menuKey, menu);
             renderMenu();
         }
     );
 
-    // Update order status
-    document.getElementById("vendorOrdersList").addEventListener(
+    // UPDATE ORDER STATUS IN SQLITE
+
+    $("vendorOrdersList").addEventListener(
         "click",
-        function (event) {
-            const button = event.target.closest("[data-save-status]");
-            if (!button) return;
+        async function (event) {
+            const button = event.target.closest(
+                "[data-save-status]"
+            );
+
+            if (!button || button.disabled) return;
 
             const orderId = button.dataset.saveStatus;
-            const selector = [...document.querySelectorAll("[data-status]")]
-                .find(element => element.dataset.status === orderId);
+
+            const selector = [
+                ...document.querySelectorAll("[data-status]")
+            ].find(element =>
+                element.dataset.status === orderId
+            );
 
             if (!selector) return;
 
-            const allOrders = readArray("railbiteOrders");
-            const order = allOrders.find(item =>
+            const order = orders.find(item =>
                 String(item.id) === orderId &&
                 item.vendor === vendorName
             );
 
             if (!order) return;
 
-            order.status = selector.value;
-            saveArray("railbiteOrders", allOrders);
-            renderOrders();
+            button.disabled = true;
 
-            alert("Order status updated!");
+            try {
+                await API.updateOrder(
+                    order.id,
+                    selector.value,
+                    vendorName
+                );
+
+                await refreshDatabase();
+
+                alert("Order status updated in SQLite!");
+
+            } catch (error) {
+                alert(error.message);
+
+            } finally {
+                button.disabled = false;
+            }
         }
     );
 
-    // Save hygiene checklist
-    document.getElementById("hygieneForm").addEventListener(
+    // SAVE DAILY HYGIENE CHECKLIST
+
+    $("hygieneForm").addEventListener(
         "submit",
         function (event) {
             event.preventDefault();
@@ -383,35 +511,64 @@ document.addEventListener("DOMContentLoaded", function () {
                 date: new Date().toLocaleString("en-IN"),
                 completed: checked.length,
                 checks: checked,
-                notes: document.getElementById("hygieneNotes")
-                    .value.trim()
+                notes: $("hygieneNotes").value.trim()
             });
 
             saveArray(hygieneKey, hygieneChecks);
             renderHygiene();
+
             this.reset();
 
             alert("Daily hygiene check saved!");
         }
     );
 
-    document.getElementById("logoutBtn").addEventListener(
-        "click",
-        function () {
-            // Demo navigation; not a secure authentication logout.
-            window.location.href = "login.html";
-        }
-    );
+    // LOAD DATABASE RECORDS
 
-    // Refresh data when returning to this browser tab
-    window.addEventListener("focus", function () {
+    async function refreshDatabase() {
+        const results = await Promise.all([
+            API.getOrders(),
+            API.getComplaints()
+        ]);
+
+        orders = results[0];
+        complaints = results[1];
+
         renderOrders();
         renderFeedback();
+    }
+
+    function loadDatabase() {
+        refreshDatabase().catch(error => {
+            console.error(error);
+
+            alert(
+                "Unable to load vendor database records: " +
+                error.message
+            );
+        });
+    }
+
+    // LOGOUT
+
+    $("logoutBtn").addEventListener("click", function () {
+        localStorage.removeItem("wayfoodVendor");
+        localStorage.removeItem("wayfoodPassenger");
+        localStorage.removeItem("rb_session_v2");
+
+        window.location.href = "login.html";
     });
+
+    // REFRESH WHEN RETURNING TO DASHBOARD
+
+    window.addEventListener("focus", loadDatabase);
+
+    // INITIALIZE DASHBOARD
 
     renderMenu();
     renderOrders();
     renderHygiene();
     renderFeedback();
+    loadDatabase();
+
 });
-    

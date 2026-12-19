@@ -1,470 +1,305 @@
-
 "use strict";
 
-// ==========================================
-// RAILBITE AUTHENTICATION
-// Browser-storage demo version
-// ==========================================
+// RAILBITE BACKEND AUTHENTICATION
 
-// Correct dashboard filenames
-// All dashboard files must be inside /pages/
+const API_URL = ["localhost", "127.0.0.1"].includes(
+    window.location.hostname
+)
+    ? "http://127.0.0.1:3000/api"
+    : "/api";
+
 const dashboardRoutes = {
     passenger: "passenger-dashboard.html",
     vendor: "vendor-dashboard.html",
     expert: "expert-dashboard.html"
 };
 
-const allowedRoles = Object.keys(dashboardRoutes);
+const allowedRoles = [
+    "passenger",
+    "vendor",
+    "expert"
+];
 
-// ==========================================
-// DISPLAY FORM MESSAGE
-// ==========================================
+// DISPLAY MESSAGE
 
 function showMessage(form, message, success = false) {
-    if (!form) return;
+    const element = form.querySelector(".form-message");
 
-    const messageElement = form.querySelector(".form-message");
-
-    if (!messageElement) {
-        if (!success) {
-            alert(message);
-        }
-        return;
+    if (element) {
+        element.textContent = message;
+        element.className = success
+            ? "form-message ok"
+            : "form-message bad";
+    } else {
+        alert(message);
     }
-
-    messageElement.textContent = message;
-
-    messageElement.className = success
-        ? "form-message ok"
-        : "form-message bad";
 }
 
-// ==========================================
-// CHECK STORAGE SYSTEM
-// ==========================================
+// BACKEND REQUEST
 
-function storageAvailable() {
-    return (
-        typeof RB !== "undefined" &&
-        RB !== null &&
-        typeof RB.K === "object" &&
-        typeof RB.get === "function" &&
-        typeof RB.set === "function" &&
-        RB.K.users != null &&
-        RB.K.session != null
-    );
+async function apiRequest(endpoint, data) {
+    const response = await fetch(API_URL + endpoint, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    });
+
+    const result = await response.json().catch(() => {
+        throw new Error("Backend connection unavailable.");
+    });
+
+    if (!response.ok || !result.success) {
+        throw new Error(result.message || "Request failed.");
+    }
+
+    return result;
 }
 
-// ==========================================
-// GET CORRECT DASHBOARD URL
-// ==========================================
+// SAVE SESSION AND OPEN DASHBOARD
 
-function getDashboardUrl(role) {
-    const normalizedRole = String(role || "")
-        .trim()
-        .toLowerCase();
+function loginAndRedirect(user, token, form) {
 
-    const dashboardFile = dashboardRoutes[normalizedRole];
-
-    if (!dashboardFile) {
-        return null;
-    }
-
-    // auth.js is located in /js/
-    // dashboard files are located in /pages/
-    const scriptElement = [...document.scripts].find(
-        script => {
-            const src = script.getAttribute("src") || "";
-            return /(?:^|\/)auth\.js(?:\?|#|$)/i.test(src);
-        }
-    );
-
-    if (scriptElement) {
-        const scriptUrl = new URL(
-            scriptElement.getAttribute("src"),
-            document.baseURI
-        );
-
-        return new URL(
-            "../pages/" + dashboardFile,
-            scriptUrl
-        ).href;
-    }
-
-    // Fallback for login.html/register.html
-    if (/\/pages\/[^/]+\.html$/i.test(window.location.pathname)) {
-        return new URL(
-            dashboardFile,
-            window.location.href
-        ).href;
-    }
-
-    // Fallback for index.html
-    return new URL(
-        "pages/" + dashboardFile,
-        document.baseURI
-    ).href;
-}
-
-// ==========================================
-// SAVE SESSION AND REDIRECT
-// ==========================================
-
-function loginAndRedirect(user, form) {
-    if (!storageAvailable()) {
-        showMessage(
-            form,
-            "Storage system is unavailable. Check js/store.js."
-        );
-        return;
+    if (!user || !token) {
+        throw new Error("Authentication token missing.");
     }
 
     const role = String(user.role || "")
         .trim()
         .toLowerCase();
 
-    const dashboardUrl = getDashboardUrl(role);
+    const dashboard = dashboardRoutes[role];
 
-    if (!dashboardUrl) {
-        showMessage(
-            form,
-            "This account role does not have a dashboard configured."
-        );
-        return;
+    if (!dashboard) {
+        throw new Error("Invalid account role.");
     }
 
-    try {
-        // Save logged-in user session
-        RB.set(RB.K.session, {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            role: role
-        });
+    const session = {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: role,
+        businessName: user.businessName
+    };
 
-        // Compatibility with existing passenger dashboard
-        if (role === "passenger") {
-            localStorage.setItem(
-                "wayfoodPassenger",
-                JSON.stringify({
-                    id: user.id,
-                    name: user.name,
-                    email: user.email
-                })
-            );
-        }
+    sessionStorage.setItem("railbite_token", token);
 
-        // Compatibility with existing vendor dashboard
-        if (role === "vendor") {
-            const businessName =
-                user.businessName ||
-                user.vendorName ||
-                user.name;
+    localStorage.setItem(
+        "rb_session_v2",
+        JSON.stringify(session)
+    );
 
-            localStorage.setItem(
-                "wayfoodVendor",
-                JSON.stringify({
-                    id: user.id,
-                    name: user.name,
-                    vendorName: businessName,
-                    businessName: businessName,
-                    email: user.email
-                })
-            );
-        }
+    localStorage.removeItem("wayfoodPassenger");
+    localStorage.removeItem("wayfoodVendor");
 
-        showMessage(
-            form,
-            "Login successful! Opening your RailBite dashboard...",
-            true
-        );
-
-        // Open correct dashboard
-        window.setTimeout(function () {
-            window.location.assign(dashboardUrl);
-        }, 500);
-
-    } catch (error) {
-        console.error("Session error:", error);
-
-        showMessage(
-            form,
-            "Unable to save your session. Check browser storage."
+    if (role === "passenger") {
+        localStorage.setItem(
+            "wayfoodPassenger",
+            JSON.stringify(session)
         );
     }
+
+    if (role === "vendor") {
+        const businessName = user.businessName || user.name;
+
+        localStorage.setItem(
+            "wayfoodVendor",
+            JSON.stringify({
+                ...session,
+                vendorName: businessName,
+                businessName: businessName
+            })
+        );
+    }
+
+    showMessage(
+        form,
+        "Success! Opening your RailBite dashboard...",
+        true
+    );
+
+    setTimeout(() => {
+        window.location.href = "/pages/" + dashboard;
+    }, 500);
 }
 
-// ==========================================
-// REGISTER FORM
-// ==========================================
-
-const registerForm = document.getElementById("registerForm");
-
-if (registerForm) {
-
-    const params = new URLSearchParams(
-        window.location.search
-    );
-
-    const roleSelect = registerForm.querySelector(
-        '[name="role"]'
-    );
-
-    const requestedRole = String(
-        params.get("role") || ""
-    ).toLowerCase();
-
-    // Preselect role when registering from homepage
-    if (
-        roleSelect &&
-        allowedRoles.includes(requestedRole)
-    ) {
-        roleSelect.value = requestedRole;
-    }
-
-    registerForm.addEventListener(
-        "submit",
-        function (event) {
-            event.preventDefault();
-
-            if (!storageAvailable()) {
-                showMessage(
-                    registerForm,
-                    "Storage system is unavailable. Check js/store.js."
-                );
-                return;
-            }
-
-            const formData = new FormData(registerForm);
-
-            const name = String(
-                formData.get("name") || ""
-            ).trim();
-
-            const email = String(
-                formData.get("email") || ""
-            ).trim().toLowerCase();
-
-            const phone = String(
-                formData.get("phone") || ""
-            ).trim();
-
-            const role = String(
-                formData.get("role") || ""
-            ).trim().toLowerCase();
-
-            const password = String(
-                formData.get("password") || ""
-            );
-
-            const confirmPassword = String(
-                formData.get("confirmPassword") || ""
-            );
-
-            // Validate name
-            if (name.length < 2) {
-                showMessage(
-                    registerForm,
-                    "Please enter your full name."
-                );
-                return;
-            }
-
-            // Validate email
-            if (!email) {
-                showMessage(
-                    registerForm,
-                    "Please enter your email address."
-                );
-                return;
-            }
-
-            // Validate phone
-            if (!/^[0-9+ -]{8,15}$/.test(phone)) {
-                showMessage(
-                    registerForm,
-                    "Please enter a valid mobile number."
-                );
-                return;
-            }
-
-            // Validate role
-            if (!allowedRoles.includes(role)) {
-                showMessage(
-                    registerForm,
-                    "Please select a valid account role."
-                );
-                return;
-            }
-
-            // Validate password
-            if (password.length < 6) {
-                showMessage(
-                    registerForm,
-                    "Password must contain at least 6 characters."
-                );
-                return;
-            }
-
-            // Confirm password
-            if (password !== confirmPassword) {
-                showMessage(
-                    registerForm,
-                    "Your passwords do not match."
-                );
-                return;
-            }
-
-            try {
-                const users = RB.get(RB.K.users, []);
-
-                if (!Array.isArray(users)) {
-                    showMessage(
-                        registerForm,
-                        "Account data is invalid. Please check storage."
-                    );
-                    return;
-                }
-
-                // Check duplicate email
-                const existingUser = users.find(
-                    function (user) {
-                        return String(user.email || "")
-                            .trim()
-                            .toLowerCase() === email;
-                    }
-                );
-
-                if (existingUser) {
-                    showMessage(
-                        registerForm,
-                        "This email is already registered. Please log in."
-                    );
-                    return;
-                }
-
-                // Create account
-                const newUser = {
-                    id: Date.now(),
-                    name: name,
-                    email: email,
-                    phone: phone,
-                    role: role,
-                    password: password,
-                    joined: new Date().toISOString()
-                };
-
-                // Save vendor business name if provided
-                const businessName = String(
-                    formData.get("businessName") ||
-                    formData.get("vendorName") ||
-                    ""
-                ).trim();
-
-                if (role === "vendor" && businessName) {
-                    newUser.businessName = businessName;
-                }
-
-                // Save account
-                users.push(newUser);
-                RB.set(RB.K.users, users);
-
-                // Automatically log in after registration
-                loginAndRedirect(newUser, registerForm);
-
-            } catch (error) {
-                console.error("Registration error:", error);
-
-                showMessage(
-                    registerForm,
-                    "Unable to create your account. Check browser storage."
-                );
-            }
-        }
-    );
-}
-
-// ==========================================
 // LOGIN FORM
-// ==========================================
 
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
 
-    loginForm.addEventListener(
-        "submit",
-        function (event) {
-            event.preventDefault();
+    loginForm.addEventListener("submit", async function (event) {
 
-            if (!storageAvailable()) {
-                showMessage(
-                    loginForm,
-                    "Storage system is unavailable. Check js/store.js."
-                );
-                return;
-            }
+        event.preventDefault();
 
-            const formData = new FormData(loginForm);
+        const formData = new FormData(loginForm);
 
-            const email = String(
-                formData.get("email") || ""
-            ).trim().toLowerCase();
+        const email = String(formData.get("email") || "")
+            .trim()
+            .toLowerCase();
 
-            const password = String(
-                formData.get("password") || ""
+        const password = String(
+            formData.get("password") || ""
+        );
+
+        if (!email || !password) {
+            showMessage(
+                loginForm,
+                "Please enter your email and password."
+            );
+            return;
+        }
+
+        const button = loginForm.querySelector('[type="submit"]');
+
+        if (button) button.disabled = true;
+
+        try {
+
+            const result = await apiRequest("/login", {
+                email,
+                password
+            });
+
+            loginAndRedirect(
+                result.user,
+                result.token,
+                loginForm
             );
 
-            if (!email || !password) {
-                showMessage(
-                    loginForm,
-                    "Please enter your email and password."
-                );
-                return;
-            }
+        } catch (error) {
 
-            try {
-                const users = RB.get(RB.K.users, []);
+            showMessage(
+                loginForm,
+                error.message === "Failed to fetch"
+                    ? "Unable to connect to RailBite server."
+                    : error.message
+            );
 
-                if (!Array.isArray(users)) {
-                    showMessage(
-                        loginForm,
-                        "Account data is invalid. Please check storage."
-                    );
-                    return;
-                }
-
-                // Find matching account
-                const user = users.find(
-                    function (account) {
-                        return (
-                            String(account.email || "")
-                                .trim()
-                                .toLowerCase() === email &&
-                            account.password === password
-                        );
-                    }
-                );
-
-                if (!user) {
-                    showMessage(
-                        loginForm,
-                        "We couldn't match those details. Check them or create an account."
-                    );
-                    return;
-                }
-
-                // Login and redirect based on account role
-                loginAndRedirect(user, loginForm);
-
-            } catch (error) {
-                console.error("Login error:", error);
-
-                showMessage(
-                    loginForm,
-                    "Unable to log in. Please try again."
-                );
-            }
+            if (button) button.disabled = false;
         }
-    );
+    });
 }
+
+// REGISTER FORM
+
+const registerForm = document.getElementById("registerForm");
+
+if (registerForm) {
+
+    const roleSelect = registerForm.querySelector('[name="role"]');
+
+    const requestedRole = new URLSearchParams(
+        window.location.search
+    ).get("role");
+
+    if (roleSelect) {
+
+    
+
+        if (allowedRoles.includes(requestedRole)) {
+            roleSelect.value = requestedRole;
+        }
+    }
+
+    registerForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const formData = new FormData(registerForm);
+
+        const name = String(formData.get("name") || "").trim();
+
+        const email = String(formData.get("email") || "")
+            .trim()
+            .toLowerCase();
+
+        const phone = String(formData.get("phone") || "").trim();
+
+        const role = String(formData.get("role") || "")
+            .trim()
+            .toLowerCase();
+
+        const password = String(formData.get("password") || "");
+
+        const confirmPassword = String(
+            formData.get("confirmPassword") || ""
+        );
+
+        const businessName = String(
+            formData.get("businessName") ||
+            formData.get("vendorName") ||
+            ""
+        ).trim();
+
+        if (name.length < 2) {
+            showMessage(registerForm, "Please enter your full name.");
+            return;
+        }
+
+        if (!email) {
+            showMessage(registerForm, "Please enter your email.");
+            return;
+        }
+
+        if (!/^[0-9+ -]{8,15}$/.test(phone)) {
+            showMessage(registerForm, "Enter a valid mobile number.");
+            return;
+        }
+
+        if (!allowedRoles.includes(role)) {
+            showMessage(registerForm, "Please select a valid role.");
+            return;
+        }
+
+        if (password.length < 6 || password.length > 128) {
+            showMessage(
+                registerForm,
+                "Password must contain 6 to 128 characters."
+            );
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            showMessage(registerForm, "Passwords do not match.");
+            return;
+        }
+
+        const button = registerForm.querySelector('[type="submit"]');
+
+        if (button) button.disabled = true;
+
+        try {
+
+            const result = await apiRequest("/register", {
+                name,
+                email,
+                phone,
+                role,
+                password,
+                businessName
+            });
+
+            loginAndRedirect(
+                result.user,
+                result.token,
+                registerForm
+            );
+
+        } catch (error) {
+
+            showMessage(
+                registerForm,
+                error.message === "Failed to fetch"
+                    ? "Unable to connect to RailBite server."
+                    : error.message
+            );
+
+            if (button) button.disabled = false;
+        }
+    });
+}
+
+console.log("RailBite authentication loaded successfully.");
