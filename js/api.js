@@ -1,4 +1,3 @@
-
 "use strict";
 
 // ==========================================
@@ -11,7 +10,7 @@ window.RailBiteAPI = {
         window.location.hostname
     )
         ? "http://127.0.0.1:3000/api"
-        : "/api",
+        : "https://railbites-project-production.up.railway.app/api",
 
     // ==========================================
     // COMMON API REQUEST
